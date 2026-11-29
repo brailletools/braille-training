@@ -4,8 +4,11 @@
 //
 //   node eval/run.mjs --cells /tmp/eval-cells.json --out /tmp/eval-results.json \
 //        [--sets dsbi-test,angelina-uploaded] [--limit 5] [--rotation 0|90|180|270]
-//        [--detector PATH] [--classifier PATH] [--target-cell-px N] [--data ../dataset/data] [--iou 0.7]
+//        [--light top|bottom] [--detector PATH] [--classifier PATH] [--target-cell-px N] [--data ../dataset/data] [--iou 0.7]
 //        [--role dev|seen|test|held-out] [--final]
+//
+// --light is the end of the page the light is taken to come from. The default, top, is what
+// the web editor does unless the user says otherwise.
 //
 // Test discipline (AUDIT section I): a tuning option (--iou) only runs on 'dev' sets, and
 // held-out sets only run with --final.
@@ -20,7 +23,7 @@ import sharp from 'sharp';
 
 import { CellDetector } from '../../brailleocr/js/src/detector.js';
 import { CellClassifier } from '../../brailleocr/js/src/classifier.js';
-import { readPage } from '../../brailleocr/js/src/orientation.js';
+import { invertImage, readPage } from '../../brailleocr/js/src/orientation.js';
 import { TARGET_CELL_PX } from '../../brailleocr/js/src/tiling.js';
 import { layoutCellsIntoLines, layoutToUnicodeBraille } from '../../brailleocr/js/src/lineLayout.js';
 import { bootstrapMean, editDistance, matchCells, selectItems, standardBoxes, unturnCell } from './metrics.js';
@@ -44,6 +47,7 @@ async function loadRgb(path) {
 const brailleOf = (cells) => layoutToUnicodeBraille(layoutCellsIntoLines(cells));
 
 async function scoreItem(item, image, models, rotationOpt, detectOpts = {}) {
+	const { light = 'top' } = detectOpts;
 	const { detector, classifier } = models;
 	const t0 = Date.now();
 	const page = await readPage(detector, classifier, image, { rotation: rotationOpt, confThreshold: 0.15, ...detectOpts });
@@ -82,7 +86,8 @@ async function scoreItem(item, image, models, rotationOpt, detectOpts = {}) {
 	}
 	if (truth.length && truth.every((c) => c.bits)) {
 		// Classify the ground-truth boxes on the upright image: isolates the classifier.
-		const upright = page.rotation === 0 ? image : await loadRgb(join(models.dataRoot, item.image));
+		const turned = page.rotation === 0 ? image : await loadRgb(join(models.dataRoot, item.image));
+		const upright = light === 'bottom' ? invertImage(turned) : turned;
 		const bits = await classifier.classify(upright.rgb, upright.width, upright.height, truth);
 		const by = {};
 		truth.forEach((c, k) => {
@@ -147,7 +152,7 @@ async function loadModels(dataRoot) {
 	return { detector: await CellDetector.load(detectorPath), classifier: await CellClassifier.load(classifierPath), dataRoot };
 }
 if (!a.cells || !a.out) {
-	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation 0|90|180|270]\n       node eval/run.mjs --summarize FILE');
+	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation 0|90|180|270] [--light top|bottom]\n       node eval/run.mjs --summarize FILE');
 	process.exit(2);
 }
 
@@ -155,6 +160,11 @@ const manifest = JSON.parse(readFileSync(a.cells, 'utf8'));
 const dataRoot = a.data ? resolve(a.data) : join(repos, manifest.data_root);
 const wanted = a.sets ? a.sets.split(',') : null;
 const rotationOpt = Number(a.rotation ?? 0); // the clockwise turn applied to every image
+const light = a.light ?? 'top';
+if (!['top', 'bottom'].includes(light)) {
+	console.error('--light must be top or bottom');
+	process.exit(2);
+}
 // A property of the detector (the box width it was trained to see), not a setting to tune.
 const targetCellPx = a['target-cell-px'] ? Number(a['target-cell-px']) : TARGET_CELL_PX;
 const { items: chosen, problem } = selectItems(manifest.items, {
@@ -178,12 +188,12 @@ const rows = [];
 // Model paths are recorded relative to the folder holding the repositories, so a results file
 // that gets committed doesn't carry anyone's home directory.
 function results() {
-	return JSON.stringify({ detectorPath: relative(repos, detectorPath), classifierPath: relative(repos, classifierPath), targetCellPx, rotation: rotationOpt, rows });
+	return JSON.stringify({ detectorPath: relative(repos, detectorPath), classifierPath: relative(repos, classifierPath), targetCellPx, rotation: rotationOpt, light, rows });
 }
 for (const [k, item] of items.entries()) {
 	const image = await loadRgb(join(item.root ? join(repos, item.root) : dataRoot, item.image));
 	if (image.width !== item.width || image.height !== item.height) throw new Error(`${item.image}: size ${image.width}x${image.height} does not match the manifest ${item.width}x${item.height}`);
-	rows.push(await scoreItem(item, image, models, rotationOpt, { targetCellPx, ...(a.iou ? { iouThreshold: Number(a.iou) } : {}) }));
+	rows.push(await scoreItem(item, image, models, rotationOpt, { targetCellPx, light, ...(a.iou ? { iouThreshold: Number(a.iou) } : {}) }));
 	if ((k + 1) % 10 === 0 || k + 1 === items.length) {
 		console.error(`${k + 1}/${items.length}`);
 		writeFileSync(a.out, results());
