@@ -1,3 +1,6 @@
+# other groups' code, as submodules
+extend-exclude = ["systems/*/code"]
+
 [lint]
 # E741: ambiguous variable names (l, t, r, b are standard in geometry/bounding-box code)
 ignore = ["E741"]
