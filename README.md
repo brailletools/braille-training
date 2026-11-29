@@ -58,6 +58,16 @@ repositories:
 caffeinate -i bash experiments/retrain_box_shape.sh
 ```
 
+There are two kinds of model. A **study** model (the default) trains on the train splits
+only. A **release** model, for the web editor, also trains on the test sets.
+
+```bash
+ARMS=release caffeinate -i bash experiments/retrain_box_shape.sh
+```
+
+Both data preparation scripts stop if a held-out image would be used at all, or a development
+image would be trained on (`training/data_policy.py`).
+
 Promoting a trained model into `../dataset/models/` is a decision, not a build step. A model
 trained with a `--target-cell-px` other than 30 also needs the reader to use that value.
 

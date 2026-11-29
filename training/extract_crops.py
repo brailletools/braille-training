@@ -35,6 +35,7 @@ from pathlib import Path
 import PIL.Image
 
 import angelina_data
+import data_policy
 import dsbi_data
 from dot_pattern_utils import BOX_SHAPES, DEFAULT_BOX_SHAPE, bits6_to_label, canonical_boxes, unique_stem
 
@@ -93,6 +94,9 @@ def main():
                     help='comma-separated subset of: angelina, dsbi')
     ap.add_argument('--box-shape', default=DEFAULT_BOX_SHAPE, choices=[*BOX_SHAPES, 'none'],
                     help="box shape crops are cut from: 'narrow' (default), 'wide', or 'none'")
+    ap.add_argument('--release', action='store_true',
+                    help='the model to ship: also train on test sets already looked at '
+                         '(data_policy.py). Its scores on those sets are never reported')
     args = ap.parse_args()
     box_shape = None if args.box_shape == 'none' else args.box_shape
 
@@ -108,6 +112,11 @@ def main():
         entries += dsbi_entries()
     if not entries:
         raise SystemExit('No sources available.')
+
+    entries = [(img, ann, data_policy.assign_split(source, img, split, args.release), source, side)
+               for img, ann, split, source, side in entries]
+    # before any crop is written: no held-out image anywhere, no development image in training
+    data_policy.check_training_files([(e[0], e[2]) for e in entries])
 
     rows = []
     counts = {}

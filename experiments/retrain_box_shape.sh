@@ -12,6 +12,14 @@
 #           two-sided pages, so dents from the back are background. Reuses the `narrow`
 #           classifier. Scored on front-side truth, beside `narrow` and the July models
 #           rescored on that same truth. The other arms train and score on both sides.
+#
+# One more arm is not part of the experiment:
+#   release the model to ship: the `front` recipe with --release, so detector and classifier
+#           also train on the test sets already looked at (training/data_policy.py). Score it
+#           on development sets only. Run it with
+#             ARMS=release caffeinate -i bash experiments/retrain_box_shape.sh
+#           Set NATURAL_EXCLUDE to a reviewed list of braille_natural test files to leave
+#           out, to add the rest of that set to training.
 # Each is exported to ONNX and scored with the shipped JavaScript reader on DEVELOPMENT sets
 # only (AUDIT section I). Nothing is promoted into ../dataset/models.
 #
@@ -79,25 +87,33 @@ compare() {   # compare <A> <B>, if both have been scored
 
 for S in $ARMS; do
     SIDES=both
+    DATA_FLAGS=()       # for both data preparation scripts
+    DET_DATA_FLAGS=()   # for the detector's only
     case "$S" in
         wide)   SHAPE=wide;   PX=30; CLF=wide ;;
         narrow) SHAPE=narrow; PX=30; CLF=narrow ;;
         wide42) SHAPE=wide;   PX=42; CLF=wide ;;
         front)  SHAPE=narrow; PX=30; CLF=narrow; SIDES=front ;;
+        release) SHAPE=narrow; PX=30; CLF=release; SIDES=front; DATA_FLAGS=(--release)
+                 if [ -n "${NATURAL_EXCLUDE:-}" ]; then
+                     DET_DATA_FLAGS=(--natural-exclude "$NATURAL_EXCLUDE")
+                 fi ;;
         *) echo "unknown arm: $S" >&2; exit 2 ;;
     esac
     # A half-built data folder must not be reused, so it is rebuilt unless marked done.
     [ -e "$OUT/done/$S.yolo-data" ] || rm -rf "$OUT/yolo-$S"
     step "$S.yolo-data" "$S: detector tiles" \
         $PY training/prepare_yolo_dataset.py --single-class --box-shape "$SHAPE" --target-cell-px "$PX" \
-            --dsbi-sides "$SIDES" --out "$OUT/yolo-$S"
+            --dsbi-sides "$SIDES" --out "$OUT/yolo-$S" \
+            ${DATA_FLAGS[@]+"${DATA_FLAGS[@]}"} ${DET_DATA_FLAGS[@]+"${DET_DATA_FLAGS[@]}"}
     step "$S.detector" "$S: train detector ($EPOCHS_DET epochs)" \
         $PY training/train_detector.py --data "$OUT/yolo-$S/dataset.yaml" --project "$OUT/detector" --name "$S" \
             --epochs "$EPOCHS_DET" --resume --eval-split val ${DET_EXTRA[@]+"${DET_EXTRA[@]}"}
     if [ "$CLF" = "$S" ]; then
         [ -e "$OUT/done/$S.crops" ] || rm -rf "$OUT/crops-$S"
         step "$S.crops" "$S: classifier crops" \
-            $PY training/extract_crops.py --sources angelina,dsbi --box-shape "$SHAPE" --out "$OUT/crops-$S"
+            $PY training/extract_crops.py --sources angelina,dsbi --box-shape "$SHAPE" --out "$OUT/crops-$S" \
+                ${DATA_FLAGS[@]+"${DATA_FLAGS[@]}"}
         step "$S.classifier" "$S: train classifier (up to $EPOCHS_CLF epochs)" \
             $PY training/train_classifier.py --crop-dir "$OUT/crops-$S" --epochs "$EPOCHS_CLF" --skip-test \
                 ${CLF_EXTRA[@]+"${CLF_EXTRA[@]}"}
@@ -133,6 +149,7 @@ if [ -e "$OUT/done/front.eval-dev" ]; then
     done
 fi
 
+compare release front
 compare wide narrow
 compare wide42 narrow
 compare wide42 wide

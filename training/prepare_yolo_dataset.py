@@ -48,6 +48,7 @@ import yaml
 
 import angelina_data
 import braille_natural_data
+import data_policy
 import dsbi_data
 from dot_pattern_utils import (BOX_SHAPES, DEFAULT_BOX_SHAPE, MIN_NATIVE_TILE, TARGET_CELL_PX,
                                TILE_SIZE, canonical_boxes,
@@ -182,6 +183,24 @@ def write_label_file(cells, out_path, single_class):
     out_path.write_text('\n'.join(lines) + '\n')
 
 
+def gather(single_class, dsbi_sides, release=False, natural_exclude=None):
+    """[(tag, root, cells-loader, [(image, annotation, split), ...])] for each source used,
+    with the splits a study or release model gives them (data_policy.py)."""
+    excluded = data_policy.read_exclusions(natural_exclude) if natural_exclude else None
+    out = []
+    for tag, root, collect_images, load_cells, supports_multiclass in SOURCES:
+        if not single_class and not supports_multiclass:
+            print(f"Skipping {tag} (no dot-pattern labels, only usable with --single-class)")
+            continue
+        entries = collect_images(dsbi_sides) if tag == 'dsbi' else collect_images()
+        if tag == 'braille_natural':
+            data_policy.check_exclusions(excluded, [img for img, _, s in entries if s == 'test'])
+        assigned = [(img, ann, data_policy.assign_split(tag, img, split, release, excluded))
+                    for img, ann, split in entries]
+        out.append((tag, root, load_cells, [e for e in assigned if e[2] is not None]))
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--single-class', action='store_true',
@@ -203,7 +222,15 @@ def main():
                          'The reader must be given the same value')
     ap.add_argument('--dsbi-sides', default='front', choices=['front', 'both'],
                     help="which sides of DSBI's two-sided pages the detector should find")
+    ap.add_argument('--release', action='store_true',
+                    help='the model to ship: also train on test sets already looked at '
+                         '(data_policy.py). Its scores on those sets are never reported')
+    ap.add_argument('--natural-exclude', default=None,
+                    help='with --release: reviewed list of braille_natural test files to leave '
+                         'out; the rest are trained on. Without it, none of that set is added')
     args = ap.parse_args()
+    if args.natural_exclude and not (args.release and args.single_class):
+        ap.error('--natural-exclude needs --release and --single-class')
     box_shape = None if args.box_shape == 'none' else args.box_shape
 
     out_dir = Path(args.out) if args.out else Path(
@@ -217,11 +244,13 @@ def main():
     counts = {'train': 0, 'val': 0, 'test': 0}
     rng = random.Random(SEED)
     background = 0
-    for tag, root, collect_images, load_cells, supports_multiclass in SOURCES:
-        if not args.single_class and not supports_multiclass:
-            print(f"Skipping {tag} (no dot-pattern labels, only usable with --single-class)")
-            continue
-        entries = collect_images(args.dsbi_sides) if tag == 'dsbi' else collect_images()
+    sources = gather(args.single_class, args.dsbi_sides, args.release, args.natural_exclude)
+    negatives = [] if args.no_negatives else angelina_data.collect_negatives()
+    # before any tile is written: no held-out image anywhere, no development image in training
+    data_policy.check_training_files(
+        [(img, split) for *_, entries in sources for img, _, split in entries] + negatives)
+
+    for tag, root, load_cells, entries in sources:
         print(f"Processing {len(entries)} {tag} images …")
         for img_path, ann_path, split in entries:
             base_stem = f'{tag}_{unique_stem(img_path, root)}'
@@ -239,8 +268,7 @@ def main():
                                       args.single_class)
                     counts[split] += 1
 
-    if not args.no_negatives:
-        negatives = angelina_data.collect_negatives()
+    if negatives:
         print(f"Processing {len(negatives)} not_braille images as background …")
         for img_path, split in negatives:
             base_stem = f'negative_{unique_stem(img_path, angelina_data.ANGELINA)}'
@@ -261,6 +289,8 @@ def main():
         'test': 'images/test',
         'names': names,
     }
+    if not counts['test']:      # a release model may have no test images left
+        del dataset_yaml['test']
     (out_dir / 'dataset.yaml').write_text(yaml.dump(dataset_yaml, sort_keys=False))
 
     print(f"\nDone. Dataset written to {out_dir}/")
