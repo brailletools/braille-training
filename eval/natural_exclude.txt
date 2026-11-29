@@ -1,0 +1,10 @@
+# braille_natural test images that are not photos of embossed Braille (48 reviewed)
+img_10.jpg
+img_21.jpg
+img_27.jpg
+img_30.jpg
+img_112.jpg
+img_118.jpg
+img_136.jpg
+img_139.jpg
+img_150.jpg
