@@ -15,6 +15,9 @@ Intervals resample images. Comparable with the BrailleBench paper's Table 1 for 
 grade, with two differences to keep in mind: we translate with liblouis here, and our reader
 is a Braille reader (cells, then translation), not a model that outputs text directly.
 
+A row with `predicted_text` (a system that writes text, such as systems/brailleqwen) is
+scored as it is, without translation.
+
 Usage:
   python experiments/score_text.py /tmp/eval-braillebench.json [--out rows.json]
 """
@@ -66,9 +69,12 @@ def bootstrap(values, resamples=2000, seed=1):
 def score(rows, lou):
     scored = []
     for r in rows:
-        if 'braille' not in r:
+        if 'predicted_text' in r:        # a system that writes text itself
+            pred = r['predicted_text']
+        elif 'braille' in r:
+            pred = translate(r['braille'], TABLES[r['grade']], lou)
+        else:
             continue
-        pred = translate(r['braille'], TABLES[r['grade']], lou)
         ref = r['reference']
         scored.append({**r, 'predicted': pred,
                        'exact': pred == ref,

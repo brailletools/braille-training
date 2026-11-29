@@ -1,0 +1,18 @@
+[workspace]
+name = "system-brailleqwen"
+version = "0.1.0"
+description = "Environment for running BrailleQwen-2B in the benchmark"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64"]
+
+[system-requirements]
+macos = "14.0"
+
+[dependencies]
+python = ">=3.11,<3.14"
+
+[pypi-dependencies]
+torch = ">=2.8"
+torchvision = ">=0.23"
+transformers = ">=5.10"     # the checkpoint was saved with 5.10.2 (model card)
+pillow = ">=12.0"
