@@ -3,6 +3,8 @@
 //
 //   --system yolov8m-braille (default) or ours. 'ours' reads with --tiling scaled only, as the
 //   web editor does, and needs --detector and --classifier.
+//   --save-cells keeps each image's cells in the results, for another layout to arrange
+//   (systems/angelinareader/lines.py).
 //   --pred-shape and --truth-shape (wide|narrow) redraw the system's boxes in the labels'
 //   convention for the IoU 0.5 score; make the manifest with the same --box-shape.
 //
@@ -86,7 +88,8 @@ for (const [k, item] of items.entries()) {
 	const image = { rgb: Float32Array.from(data), width: info.width, height: info.height };
 	const t0 = Date.now();
 	const cells = await read(image);
-	rows.push({ ...scoreCells(item, cells, shapes), seconds: (Date.now() - t0) / 1000 });
+	const kept = a['save-cells'] ? { cells: cells.map(({ cx, cy, w, h, bits }) => ({ cx, cy, w, h, bits })) } : {};
+	rows.push({ ...scoreCells(item, cells, shapes), ...kept, seconds: (Date.now() - t0) / 1000 });
 	console.error(`${k + 1}/${items.length}`);
 	writeFileSync(a.out, JSON.stringify({ system, boxShapes: shapes, detectorPath: relative(repos, modelPath), tiling: a.tiling, targetCellPx: a.tiling === 'scaled' ? targetCellPx : null, rows }));
 }
