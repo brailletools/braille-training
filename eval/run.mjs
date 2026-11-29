@@ -3,14 +3,13 @@
 // held-out sets listed by experiments/export_eval_manifest.py.
 //
 //   node eval/run.mjs --cells /tmp/eval-cells.json --out /tmp/eval-results.json \
-//        [--sets dsbi-test,angelina-uploaded] [--limit 5] [--rotation auto|0]
+//        [--sets dsbi-test,angelina-uploaded] [--limit 5] [--rotation 0|90|180|270]
 //        [--detector PATH] [--classifier PATH] [--target-cell-px N] [--data ../dataset/data] [--iou 0.7]
 //        [--role dev|seen|test|held-out] [--final]
 //
 // Test discipline (AUDIT section I): a tuning option (--iou) only runs on 'dev' sets, and
 // held-out sets only run with --final.
 //   node eval/run.mjs --summarize /tmp/eval-results.json
-//   node eval/run.mjs --orientation ../braille-research/eval/orientation.json
 //
 // Units are stated in every line of the summary. Intervals resample pages.
 
@@ -104,8 +103,6 @@ function summarize(rows) {
 		const rs = rows.filter((r) => r.set === set);
 		const fmt = (b, pct = true) => (Number.isNaN(b.mean) ? 'n/a' : `${pct ? (100 * b.mean).toFixed(1) + '%' : b.mean.toFixed(2)} [${pct ? (100 * b.lo).toFixed(1) : b.lo.toFixed(2)}, ${pct ? (100 * b.hi).toFixed(1) : b.hi.toFixed(2)}]`);
 		lines.push(`\n${set}: ${rs.length} images, ${rs.reduce((s, r) => s + r.truth, 0)} labeled cells`);
-		const turned = rs.filter((r) => r.rotation !== 0).length;
-		lines.push(`  turned by orientation search: ${turned} of ${rs.length} images (these sets are upright, so each is a mistake)`);
 		if (rs.every((r) => r.braille !== undefined)) {
 			lines.push('  text set: run experiments/score_text.py on this results file for CER and exact match');
 			continue;
@@ -136,22 +133,6 @@ function summarize(rows) {
 	return lines.join('\n');
 }
 
-// Orientation check: photos with a known upright turn (braille-research/eval/orientation.json).
-async function checkOrientation(path) {
-	const { items } = JSON.parse(readFileSync(path, 'utf8'));
-	const base = resolve(dirname(path), '..');
-	const models = await loadModels();
-	let right = 0;
-	for (const it of items) {
-		const image = await loadRgb(join(base, it.image));
-		const page = await readPage(models.detector, models.classifier, image, { confThreshold: 0.15 });
-		const ok = page.rotation === it.expected_rotation;
-		right += ok;
-		console.log(`${it.id}: expected ${it.expected_rotation}, chose ${page.rotation}${ok ? '' : '   <-- WRONG'}`);
-	}
-	console.log(`orientation correct: ${right} of ${items.length} images`);
-}
-
 const a = args();
 if (a.summarize) {
 	console.log(summarize(JSON.parse(readFileSync(a.summarize, 'utf8')).rows));
@@ -165,19 +146,15 @@ async function loadModels(dataRoot) {
 	if (!detectorPath || !classifierPath) throw new Error('no ONNX models found; pass --detector and --classifier');
 	return { detector: await CellDetector.load(detectorPath), classifier: await CellClassifier.load(classifierPath), dataRoot };
 }
-if (a.orientation) {
-	await checkOrientation(a.orientation);
-	process.exit(0);
-}
 if (!a.cells || !a.out) {
-	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation auto|0]\n       node eval/run.mjs --summarize FILE');
+	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation 0|90|180|270]\n       node eval/run.mjs --summarize FILE');
 	process.exit(2);
 }
 
 const manifest = JSON.parse(readFileSync(a.cells, 'utf8'));
 const dataRoot = a.data ? resolve(a.data) : join(repos, manifest.data_root);
 const wanted = a.sets ? a.sets.split(',') : null;
-const rotationOpt = a.rotation === '0' ? 0 : 'auto';
+const rotationOpt = Number(a.rotation ?? 0); // the clockwise turn applied to every image
 // A property of the detector (the box width it was trained to see), not a setting to tune.
 const targetCellPx = a['target-cell-px'] ? Number(a['target-cell-px']) : TARGET_CELL_PX;
 const { items: chosen, problem } = selectItems(manifest.items, {
