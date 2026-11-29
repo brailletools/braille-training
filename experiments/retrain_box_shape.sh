@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Retraining experiment 1: label box shape, wide vs narrow (AUDIT section H).
+#
+# Three arms with the same data, settings and seed:
+#   wide    wide boxes, tiles sized so a box is 30 px wide
+#   narrow  narrow boxes, 30 px
+#   wide42  wide boxes, 42 px: the same image resolution as `narrow`, because a wide box is
+#           0.75 of the cell pitch and a narrow one 0.54 (30 * 0.75 / 0.54 = 41.7). Without
+#           this arm, box shape and resolution are mixed together. It trains only a detector
+#           and reuses the `wide` classifier, whose crops do not depend on the tile size.
+# Each is exported to ONNX and scored with the shipped JavaScript reader on DEVELOPMENT sets
+# only (AUDIT section I). Nothing is promoted into ../dataset/models.
+#
+# Run from the braille-training folder, in a normal terminal (training needs the GPU):
+#
+#   caffeinate -i bash experiments/retrain_box_shape.sh
+#
+# Finished steps are skipped, and an interrupted detector run resumes, so re-running the
+# same command after a stop continues where it left off. Everything goes to $OUT (default
+# ../retrain/box-shape, which is outside the repositories and survives reboots), including
+# run.log.
+#
+# Settings (environment variables): OUT, ARMS, EPOCHS_DET, EPOCHS_CLF, SMOKE=1 (tiny run
+# that only checks every step works), PY and PY_EXPORT (how to start Python).
+set -euo pipefail
+
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
+cd "$(dirname "$SELF")/.."
+REPO="$PWD"
+OUT="${OUT:-$REPO/../retrain/box-shape}"
+mkdir -p "$OUT"
+OUT="$(cd "$OUT" && pwd)"
+ARMS="${ARMS:-wide narrow wide42}"
+EPOCHS_DET="${EPOCHS_DET:-100}"
+EPOCHS_CLF="${EPOCHS_CLF:-30}"
+PY="${PY:-pixi run python}"
+PY_EXPORT="${PY_EXPORT:-pixi run -e export python}"
+DET_EXTRA=()
+CLF_EXTRA=()
+EVAL_EXTRA=()
+if [ "${SMOKE:-0}" = 1 ]; then
+    EPOCHS_DET=1; EPOCHS_CLF=1
+    DET_EXTRA=(--fraction 0.01 --batch 4)
+    CLF_EXTRA=(--limit 200 --workers 0)
+    EVAL_EXTRA=(--limit 2)
+fi
+
+# Run the rest through tee so that everything also lands in run.log; pipefail keeps the
+# exit status of the work, not of tee.
+if [ -z "${RETRAIN_LOGGING:-}" ]; then
+    OUT="$OUT" RETRAIN_LOGGING=1 bash "$SELF" "$@" 2>&1 | tee -a "$OUT/run.log"
+    exit
+fi
+echo "=== $(date) :: arms: $ARMS, output: $OUT, smoke: ${SMOKE:-0}"
+for R in "$REPO" "$REPO/../brailleocr"; do
+    echo "$(basename "$R"): $(git -C "$R" log -1 --format='%h %s')"
+    git -C "$R" status --short | sed 's/^/  uncommitted: /' | head -40
+done
+
+step() {   # step <marker> <description> <command...>: run once, remember success
+    local marker="$OUT/done/$1"; shift
+    local what="$1"; shift
+    if [ -e "$marker" ]; then echo "--- skip (done): $what"; return; fi
+    echo "--- $(date +%H:%M:%S) $what"
+    "$@"
+    mkdir -p "$(dirname "$marker")"; touch "$marker"
+}
+
+compare() {   # compare <A> <B>, if both have been scored
+    [ -e "$OUT/eval-dev-$1.json" ] && [ -e "$OUT/eval-dev-$2.json" ] || return 0
+    echo "--- comparison on development sets: $1 vs $2"
+    $PY experiments/compare_results.py "$OUT/eval-dev-$1.json" "$OUT/eval-dev-$2.json" \
+        --names "$1" "$2" | tee "$OUT/comparison-dev-$1-vs-$2.txt"
+}
+
+for S in $ARMS; do
+    case "$S" in
+        wide)   SHAPE=wide;   PX=30; CLF=wide ;;
+        narrow) SHAPE=narrow; PX=30; CLF=narrow ;;
+        wide42) SHAPE=wide;   PX=42; CLF=wide ;;
+        *) echo "unknown arm: $S" >&2; exit 2 ;;
+    esac
+    # A half-built data folder must not be reused, so it is rebuilt unless marked done.
+    [ -e "$OUT/done/$S.yolo-data" ] || rm -rf "$OUT/yolo-$S"
+    step "$S.yolo-data" "$S: detector tiles" \
+        $PY training/prepare_yolo_dataset.py --single-class --box-shape "$SHAPE" --target-cell-px "$PX" \
+            --out "$OUT/yolo-$S"
+    step "$S.detector" "$S: train detector ($EPOCHS_DET epochs)" \
+        $PY training/train_detector.py --data "$OUT/yolo-$S/dataset.yaml" --project "$OUT/detector" --name "$S" \
+            --epochs "$EPOCHS_DET" --resume --eval-split val ${DET_EXTRA[@]+"${DET_EXTRA[@]}"}
+    if [ "$CLF" = "$S" ]; then
+        [ -e "$OUT/done/$S.crops" ] || rm -rf "$OUT/crops-$S"
+        step "$S.crops" "$S: classifier crops" \
+            $PY training/extract_crops.py --sources angelina,dsbi --box-shape "$SHAPE" --out "$OUT/crops-$S"
+        step "$S.classifier" "$S: train classifier (up to $EPOCHS_CLF epochs)" \
+            $PY training/train_classifier.py --crop-dir "$OUT/crops-$S" --epochs "$EPOCHS_CLF" --skip-test \
+                ${CLF_EXTRA[@]+"${CLF_EXTRA[@]}"}
+    elif [ ! -e "$OUT/done/$CLF.classifier" ]; then
+        echo "$S reuses the $CLF classifier, which is not trained yet: run the $CLF arm first" >&2; exit 2
+    fi
+    step "$S.onnx" "$S: export ONNX" \
+        $PY_EXPORT training/export_onnx.py --detector "$OUT/detector/$S/weights/best.pt" \
+            --classifier "$OUT/crops-$CLF/cell_classifier.pt" --out-dir "$OUT/onnx-$S"
+    step "$S.manifest" "$S: evaluation manifest" \
+        $PY experiments/export_eval_manifest.py --box-shape "$SHAPE" \
+            --splits-out "$OUT/splits-$S.json" --cells-out "$OUT/cells-$S.json"
+    step "$S.eval-dev" "$S: score on development sets" \
+        node eval/run.mjs --role dev --cells "$OUT/cells-$S.json" --out "$OUT/eval-dev-$S.json" \
+            --target-cell-px "$PX" \
+            --detector "$OUT/onnx-$S/cell_detector.onnx" --classifier "$OUT/onnx-$S/cell_classifier.onnx" \
+            ${EVAL_EXTRA[@]+"${EVAL_EXTRA[@]}"}
+done
+
+compare wide narrow
+compare wide42 narrow
+compare wide42 wide
+echo "=== $(date) finished"

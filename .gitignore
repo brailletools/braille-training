@@ -1,0 +1,12 @@
+.pixi/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+node_modules/
+runs/
+*.pt
+*.onnx
+.DS_Store
+*~
+#*#
+.#*

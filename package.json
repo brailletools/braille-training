@@ -1,0 +1,12 @@
+{
+	"name": "braille-training",
+	"private": true,
+	"license": "AGPL-3.0-only",
+	"type": "module",
+	"scripts": {
+		"test": "node --test eval/*.test.js"
+	},
+	"devDependencies": {
+		"sharp": "^0.33.5"
+	}
+}

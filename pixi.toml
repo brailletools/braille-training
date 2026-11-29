@@ -1,0 +1,56 @@
+[workspace]
+name = "braille-training"
+version = "0.1.0"
+description = "Training, evaluation and experiments for the brailletools Braille reader"
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "linux-64", "win-64"]
+
+# training/ and experiments/ import each other and the shared modules in the sibling
+# brailleocr checkout (dot_pattern_utils, reader, model_fetch).
+[activation.env]
+PYTHONPATH = "$PIXI_PROJECT_ROOT/training:$PIXI_PROJECT_ROOT/experiments:$PIXI_PROJECT_ROOT/../brailleocr"
+
+[system-requirements]
+macos = "14.0"
+
+[dependencies]
+python = ">=3.11"
+pip = "*"
+
+[pypi-dependencies]
+ultralytics = ">=8.4"
+opencv-python = ">=5.0"
+pillow = ">=12.0"
+numpy = ">=2.0"
+torch = ">=2.12"
+torchvision = ">=0.27"
+platformdirs = ">=4.0"
+requests = ">=2.32"
+# Path dependency during local development — switch to the git+tag form below
+# once https://github.com/brailletools/liblouis-env has a pushed, tagged commit:
+# liblouis-env = { git = "https://github.com/brailletools/liblouis-env.git", tag = "v0.1.0", subdirectory = "python" }
+liblouis-env = { path = "../liblouis-env/python", editable = true }
+
+[feature.dev.dependencies]
+ruff = "*"
+pytest = "*"
+
+[feature.dev.tasks]
+test = "pytest"
+# ruff is a dev-only dependency (declared above), not part of the default
+# environment -- this task must live here, not in the top-level [tasks]
+# table, or `pixi run lint` resolves against the default env and fails with
+# "ruff: command not found" (only caught because CI runs on a clean image;
+# a contributor with a stray system-wide `ruff` on PATH wouldn't notice).
+lint = "ruff check ."
+
+[feature.export.pypi-dependencies]
+onnx = "*"
+onnxruntime = "*"
+
+[feature.export.tasks]
+onnx = "python export_onnx.py"
+
+[environments]
+dev = ["dev"]
+export = ["export"]
