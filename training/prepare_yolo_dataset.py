@@ -71,10 +71,13 @@ def _dsbi_cells(page, img_path):
     return dsbi_data.load_page_cells(page, w, h)
 
 
-def _dsbi_entries():
-    """(image, page, split) for the pages that are fully labeled in one image. Pages whose
-    recto and verso are different scans (each image half labeled) cannot be detector
-    examples: the unlabeled side's dots would be taught as background (AUDIT B3)."""
+def _dsbi_entries(sides='front'):
+    """(image, page, split) for DSBI. 'front' (default): every page's recto image with its
+    recto labels only, so that dents from the back of the page are background. 'both': the
+    union of both sides' labels on pages where one image shows both fully labeled (AUDIT B3),
+    which teaches the detector to report the back of the page as well."""
+    if sides == 'front':
+        return [(p['sides']['recto'][0], p, p['split']) for p in dsbi_data.front_pages()]
     pages = dsbi_data.collect_pages()
     skipped = [p for p in pages if p['kind'] == 'side']
     if skipped:
@@ -198,6 +201,8 @@ def main():
                     help='box width in the 640 px detector input. It sets the resolution, so it '
                          'depends on the box shape: 42 for wide boxes matches 30 for narrow ones. '
                          'The reader must be given the same value')
+    ap.add_argument('--dsbi-sides', default='front', choices=['front', 'both'],
+                    help="which sides of DSBI's two-sided pages the detector should find")
     args = ap.parse_args()
     box_shape = None if args.box_shape == 'none' else args.box_shape
 
@@ -216,7 +221,7 @@ def main():
         if not args.single_class and not supports_multiclass:
             print(f"Skipping {tag} (no dot-pattern labels, only usable with --single-class)")
             continue
-        entries = collect_images()
+        entries = collect_images(args.dsbi_sides) if tag == 'dsbi' else collect_images()
         print(f"Processing {len(entries)} {tag} images …")
         for img_path, ann_path, split in entries:
             base_stem = f'{tag}_{unique_stem(img_path, root)}'

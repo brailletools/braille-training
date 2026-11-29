@@ -141,8 +141,21 @@ def detection_pages(split=None):
             if p['kind'] in ('union', 'single') and (split is None or p['split'] == split)]
 
 
+def front_pages(split=None):
+    """Every page with front-side (recto) labels, as that one image carrying only those labels.
+
+    The recto dots are the raised ones in the scan; the verso dots show as dents (checked by
+    eye on scans, 2026-11-28). So a recto image with recto labels fully labels what a reader
+    of one page should find, with the dents as background. That also makes the 'side' pages
+    usable, which a both-sides detector cannot use. Pages with no recto labels are left out:
+    an empty label file does not say whether anything is raised there."""
+    return [{**p, 'kind': 'front', 'sides': {'recto': p['sides']['recto']}}
+            for p in collect_pages()
+            if 'recto' in p['sides'] and (split is None or p['split'] == split)]
+
+
 def load_page_cells(page, img_w, img_h):
-    """All labeled cells of a union/single page, tagged with their side."""
+    """All labeled cells of a union, single or front page, tagged with their side."""
     if page['kind'] == 'side':
         raise ValueError(f"page {page['page']!r} is half labeled on each image; "
                          "load one side with load_txt() instead")

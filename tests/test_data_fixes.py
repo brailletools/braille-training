@@ -145,6 +145,22 @@ def test_both_shapes_can_be_targeted_and_none_leaves_labels_alone():
 
 
 @needs_dataset
+def test_front_pages_hold_only_front_labels_and_include_the_separately_deskewed_pages():
+    pages = dsbi_data.front_pages()
+    assert all(list(p['sides']) == ['recto'] for p in pages)
+    every = dsbi_data.collect_pages()
+    side = {p['page'] for p in every if p['kind'] == 'side'}
+    assert side <= {p['page'] for p in pages}
+    union = next(p for p in every if p['kind'] == 'union')
+    front = next(p for p in pages if (p['split'], p['page']) == (union['split'], union['page']))
+    both = dsbi_data.load_page_cells(union, 1700, 2300)
+    only = dsbi_data.load_page_cells(front, 1700, 2300)
+    assert {c['side'] for c in only} == {'recto'} and len(only) < len(both)
+    entries = pyd._dsbi_entries()
+    assert len(entries) == len(pages) and all('+recto' in jpg.name for jpg, _, _ in entries)
+
+
+@needs_dataset
 def test_dsbi_validation_pages_come_from_training_pages_and_are_fully_labeled():
     names = dsbi_data.val_page_names()
     assert len(names) == dsbi_data.VAL_PAGES

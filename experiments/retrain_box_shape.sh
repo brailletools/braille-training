@@ -8,6 +8,10 @@
 #           0.75 of the cell pitch and a narrow one 0.54 (30 * 0.75 / 0.54 = 41.7). Without
 #           this arm, box shape and resolution are mixed together. It trains only a detector
 #           and reuses the `wide` classifier, whose crops do not depend on the tile size.
+#   front   like `narrow`, but the detector learns only the raised (front) side of DSBI's
+#           two-sided pages, so dents from the back are background. Reuses the `narrow`
+#           classifier. Scored on front-side truth, beside `narrow` and the July models
+#           rescored on that same truth. The other arms train and score on both sides.
 # Each is exported to ONNX and scored with the shipped JavaScript reader on DEVELOPMENT sets
 # only (AUDIT section I). Nothing is promoted into ../dataset/models.
 #
@@ -30,7 +34,7 @@ REPO="$PWD"
 OUT="${OUT:-$REPO/../retrain/box-shape}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-ARMS="${ARMS:-wide narrow wide42}"
+ARMS="${ARMS:-wide narrow wide42 front}"
 EPOCHS_DET="${EPOCHS_DET:-100}"
 EPOCHS_CLF="${EPOCHS_CLF:-30}"
 PY="${PY:-pixi run python}"
@@ -74,17 +78,19 @@ compare() {   # compare <A> <B>, if both have been scored
 }
 
 for S in $ARMS; do
+    SIDES=both
     case "$S" in
         wide)   SHAPE=wide;   PX=30; CLF=wide ;;
         narrow) SHAPE=narrow; PX=30; CLF=narrow ;;
         wide42) SHAPE=wide;   PX=42; CLF=wide ;;
+        front)  SHAPE=narrow; PX=30; CLF=narrow; SIDES=front ;;
         *) echo "unknown arm: $S" >&2; exit 2 ;;
     esac
     # A half-built data folder must not be reused, so it is rebuilt unless marked done.
     [ -e "$OUT/done/$S.yolo-data" ] || rm -rf "$OUT/yolo-$S"
     step "$S.yolo-data" "$S: detector tiles" \
         $PY training/prepare_yolo_dataset.py --single-class --box-shape "$SHAPE" --target-cell-px "$PX" \
-            --out "$OUT/yolo-$S"
+            --dsbi-sides "$SIDES" --out "$OUT/yolo-$S"
     step "$S.detector" "$S: train detector ($EPOCHS_DET epochs)" \
         $PY training/train_detector.py --data "$OUT/yolo-$S/dataset.yaml" --project "$OUT/detector" --name "$S" \
             --epochs "$EPOCHS_DET" --resume --eval-split val ${DET_EXTRA[@]+"${DET_EXTRA[@]}"}
@@ -102,7 +108,7 @@ for S in $ARMS; do
         $PY_EXPORT training/export_onnx.py --detector "$OUT/detector/$S/weights/best.pt" \
             --classifier "$OUT/crops-$CLF/cell_classifier.pt" --out-dir "$OUT/onnx-$S"
     step "$S.manifest" "$S: evaluation manifest" \
-        $PY experiments/export_eval_manifest.py --box-shape "$SHAPE" \
+        $PY experiments/export_eval_manifest.py --box-shape "$SHAPE" --dsbi-sides "$SIDES" \
             --splits-out "$OUT/splits-$S.json" --cells-out "$OUT/cells-$S.json"
     step "$S.eval-dev" "$S: score on development sets" \
         node eval/run.mjs --role dev --cells "$OUT/cells-$S.json" --out "$OUT/eval-dev-$S.json" \
@@ -110,6 +116,22 @@ for S in $ARMS; do
             --detector "$OUT/onnx-$S/cell_detector.onnx" --classifier "$OUT/onnx-$S/cell_classifier.onnx" \
             ${EVAL_EXTRA[@]+"${EVAL_EXTRA[@]}"}
 done
+
+# `narrow` and the July models were first scored on both sides: rescore them on the
+# front-side truth, so that all three are measured the same way.
+if [ -e "$OUT/done/front.eval-dev" ]; then
+    mkdir -p "$OUT/onnx-july"
+    for F in cell_detector.onnx cell_classifier.onnx; do
+        git -C "$REPO/../dataset" show "v0.1.1:models/$F" > "$OUT/onnx-july/$F"
+    done
+    for M in narrow july; do
+        step "front.baseline-$M" "front truth: score the $M models" \
+            node eval/run.mjs --role dev --cells "$OUT/cells-front.json" --out "$OUT/eval-dev-front-$M.json" \
+                --detector "$OUT/onnx-$M/cell_detector.onnx" --classifier "$OUT/onnx-$M/cell_classifier.onnx" \
+                ${EVAL_EXTRA[@]+"${EVAL_EXTRA[@]}"}
+        compare front "front-$M"
+    done
+fi
 
 compare wide narrow
 compare wide42 narrow

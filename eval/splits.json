@@ -1005,10 +1005,10 @@
     "sha256": "2e2cd0473cf7f909fa8db6736f89d3318c1a62165f276ab90223484728731fad",
     "width": 1732,
     "height": 2361,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 450
+    "n_cells": 72
    },
    {
     "set": "dsbi-test",
@@ -1017,10 +1017,10 @@
     "sha256": "ede9d5d2adbbac39a70dc9625fac6cdf701630d5806bb79b3cae42898176909e",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 983
+    "n_cells": 402
    },
    {
     "set": "dsbi-test",
@@ -1029,10 +1029,10 @@
     "sha256": "0b2d98f65c7dcfda1877a9ed268c976e548da1eb9e42853be48f3ab905b193f8",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1119
+    "n_cells": 549
    },
    {
     "set": "dsbi-test",
@@ -1041,10 +1041,10 @@
     "sha256": "4f5fa1bc73250332d979fbbd171ab76b1708d45aaf901bfd24cbd20472b66b02",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1119
+    "n_cells": 570
    },
    {
     "set": "dsbi-test",
@@ -1053,19 +1053,7 @@
     "sha256": "b7a9e45206ede97ebb15ee6881732eea665d1c51e6c88f8e4362f24ea1a56a84",
     "width": 1704,
     "height": 2340,
-    "kind": "single",
-    "detection": true,
-    "role": "seen",
-    "n_cells": 46
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Fundamentals of Massage/FM+14+verso.jpg",
-    "image": "dsbi/data/Fundamentals of Massage/FM+14+verso.jpg",
-    "sha256": "aee4d933f04a71b41f00aaa7fe594244dd086f542bc59b62741fcd9f2b7d6aaf",
-    "width": 1700,
-    "height": 2338,
-    "kind": "single",
+    "kind": "front",
     "detection": true,
     "role": "seen",
     "n_cells": 46
@@ -1077,10 +1065,10 @@
     "sha256": "411afa271e7ae01b79ab828674facbf5d0c9ea2c2de1c3cdc71e79c5a8e3b930",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1111
+    "n_cells": 508
    },
    {
     "set": "dsbi-test",
@@ -1089,10 +1077,10 @@
     "sha256": "ae863212549697440ce60cc5d1fc94b5be91b2a4f18ae4af44e276463f40e41b",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1111
+    "n_cells": 603
    },
    {
     "set": "dsbi-test",
@@ -1101,10 +1089,10 @@
     "sha256": "63697cdfbae8615bb113b97e3a567ffea7b164ddef67c5e6518e7958ce749299",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1223
+    "n_cells": 618
    },
    {
     "set": "dsbi-test",
@@ -1113,10 +1101,10 @@
     "sha256": "3b55de328616ec14addf62c823e82dfb83f5787ac56621a3e969032cfd70c11b",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1223
+    "n_cells": 605
    },
    {
     "set": "dsbi-test",
@@ -1125,10 +1113,10 @@
     "sha256": "67bae5b6eaf7e0a9a290e72f0bece5e5c8d62f0ef322c421ae7a2f6ef8127da1",
     "width": 1700,
     "height": 2338,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 784
+    "n_cells": 598
    },
    {
     "set": "dsbi-test",
@@ -1137,10 +1125,10 @@
     "sha256": "012bfe70b8bc50de481a000c921e99c68ecefa1c2dc4c5e29b0ed8f415fe878c",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 450
+    "n_cells": 378
    },
    {
     "set": "dsbi-test",
@@ -1149,10 +1137,10 @@
     "sha256": "7d0a9ac7d611269c85ce3851b2a9eef09765f7dffbae13f8bfc65685b05423ed",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 784
+    "n_cells": 186
    },
    {
     "set": "dsbi-test",
@@ -1161,10 +1149,10 @@
     "sha256": "47d90089dec08a785f0ea7e8f84b2fd51d03a46603b63a7bc6d7e44818f5fc74",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 820
+    "n_cells": 403
    },
    {
     "set": "dsbi-test",
@@ -1173,10 +1161,10 @@
     "sha256": "c0f33b531aa82c20226803f7126e9935a4c2aebaffd6908eb7eb288bd3220cb2",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 820
+    "n_cells": 417
    },
    {
     "set": "dsbi-test",
@@ -1185,10 +1173,10 @@
     "sha256": "b1e9d7364e981b32ceb73fe1954c3ca2333657b8c0ece6fcd39bdf370f3fef4f",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 397
+    "n_cells": 75
    },
    {
     "set": "dsbi-test",
@@ -1197,10 +1185,10 @@
     "sha256": "b9ff7b8d8681a6b30e80d8bfaad95a1e6d431340225c2b19771d32d6b33e8fb1",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 398
+    "n_cells": 322
    },
    {
     "set": "dsbi-test",
@@ -1209,10 +1197,10 @@
     "sha256": "14d7c469ebc81923e5daf45dc839d6535223c147311cc8193f012d94c5e14236",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1144
+    "n_cells": 532
    },
    {
     "set": "dsbi-test",
@@ -1221,10 +1209,10 @@
     "sha256": "53e520e0fdd80fc41f08e8a7f2b26011a65ebef90ef02ede8118f443a9b35b59",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1144
+    "n_cells": 612
    },
    {
     "set": "dsbi-test",
@@ -1233,10 +1221,10 @@
     "sha256": "70b8a20b21cfb76971368ab1b7f4ea1ee12cfcf818ed1d96a89f0ff8b31903aa",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 983
+    "n_cells": 581
    },
    {
     "set": "dsbi-test",
@@ -1245,22 +1233,10 @@
     "sha256": "d7d7247f1aafebf07eebcf7c6509bd4c5cd69c6f458e08aa6109c07c115b23e2",
     "width": 1704,
     "height": 2340,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 502
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+11+verso.jpg",
-    "image": "dsbi/data/Massage/M+11+verso.jpg",
-    "sha256": "abdd9c31180fe049d7b24316e0c7f93988a2b2f205a18f354714f540e9fbf639",
-    "width": 1708,
-    "height": 2343,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 507
    },
    {
     "set": "dsbi-test",
@@ -1269,22 +1245,10 @@
     "sha256": "44bf42e676bb54c45d4a91d7fdfcffab9ceb4ef5ff1e7f84d9e2cfc186d21daf",
     "width": 1724,
     "height": 2355,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 507
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+12+verso.jpg",
-    "image": "dsbi/data/Massage/M+12+verso.jpg",
-    "sha256": "7b4ba417e776141e80a246ce12751ef459e1daa49d6c56c820652e9dcf474b47",
-    "width": 1736,
-    "height": 2364,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 502
    },
    {
     "set": "dsbi-test",
@@ -1293,22 +1257,10 @@
     "sha256": "9ac9787b3e5f1f3f318778406b652f28ade586ce7df9fc84b0424faf386a6db3",
     "width": 1704,
     "height": 2340,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 505
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+13+verso.jpg",
-    "image": "dsbi/data/Massage/M+13+verso.jpg",
-    "sha256": "e5fda4a59677baf27fb507804b7504d945186942fc7d10a6a6d496181eecb6f0",
-    "width": 1704,
-    "height": 2340,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 451
    },
    {
     "set": "dsbi-test",
@@ -1317,22 +1269,10 @@
     "sha256": "481a756e181f954baab7b8bd78f920eb57feeb1be9edd4b43f402dfcea51e6f3",
     "width": 1712,
     "height": 2346,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 451
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+14+verso.jpg",
-    "image": "dsbi/data/Massage/M+14+verso.jpg",
-    "sha256": "bc41e5fb383a3f182ea7229e690cfb0a30df689ecde4a6bf839ef9c1470517d2",
-    "width": 1724,
-    "height": 2355,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 505
    },
    {
     "set": "dsbi-test",
@@ -1341,22 +1281,10 @@
     "sha256": "20891269e89449f5af505aeeb79d7683458157850a6f255f7aad1f3e8162f3fe",
     "width": 1704,
     "height": 2340,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 494
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+15+verso.jpg",
-    "image": "dsbi/data/Massage/M+15+verso.jpg",
-    "sha256": "5302c5af35b5c6a55f10f63ed52ab0f6a16b5f761b982379edf28ad05d386974",
-    "width": 1712,
-    "height": 2346,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 473
    },
    {
     "set": "dsbi-test",
@@ -1365,22 +1293,10 @@
     "sha256": "64c4da7198adad8e3aaebb34279cbd92c552a22b0fc26e7317e43276594b2830",
     "width": 1720,
     "height": 2352,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 473
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+16+verso.jpg",
-    "image": "dsbi/data/Massage/M+16+verso.jpg",
-    "sha256": "7f8bad59de3351f1126819cf78afeeec68a5d1ae653d8ff0e9e6d48c87840229",
-    "width": 1732,
-    "height": 2361,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 494
    },
    {
     "set": "dsbi-test",
@@ -1389,22 +1305,10 @@
     "sha256": "15e1db0539b82a9296d0b89de747c0078cf9601c14772dbee2a07c5e3820641c",
     "width": 1752,
     "height": 2375,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 457
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+17+verso.jpg",
-    "image": "dsbi/data/Massage/M+17+verso.jpg",
-    "sha256": "8f78296bf8ba03d7cc86eb7079fbe871bd8875f398a1ee144e5178d8806d3d21",
-    "width": 1760,
-    "height": 2381,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 466
    },
    {
     "set": "dsbi-test",
@@ -1413,22 +1317,10 @@
     "sha256": "9a6971fd336bc05716e371ff4fbbebff8ccc93e7923b4bde5663a28fc2474090",
     "width": 1704,
     "height": 2340,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 466
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+18+verso.jpg",
-    "image": "dsbi/data/Massage/M+18+verso.jpg",
-    "sha256": "609e9311041a6200db74e7df69bb6285304123f3ce08d38447a7236ce61f180b",
-    "width": 1708,
-    "height": 2343,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 457
    },
    {
     "set": "dsbi-test",
@@ -1437,22 +1329,10 @@
     "sha256": "03b2a007184f68baed65272b03ce579a2918e3bd52624efca0ea423a5a3707fd",
     "width": 1724,
     "height": 2355,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 465
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+19+verso.jpg",
-    "image": "dsbi/data/Massage/M+19+verso.jpg",
-    "sha256": "7e37a644a0f6ac6d600ae9d72e214545205ca6628cbf0b5987859a528a83c1b0",
-    "width": 1712,
-    "height": 2346,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 462
    },
    {
     "set": "dsbi-test",
@@ -1461,22 +1341,10 @@
     "sha256": "e8a38b9396929ab1dff9184b105d551d034c216ce7bbdc37342aaf40dd4ead20",
     "width": 1720,
     "height": 2352,
-    "kind": "side",
-    "detection": false,
+    "kind": "front",
+    "detection": true,
     "role": "seen",
     "n_cells": 462
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/Massage/M+20+verso.jpg",
-    "image": "dsbi/data/Massage/M+20+verso.jpg",
-    "sha256": "4ef3cdfe86a897d26bac209db34e4adb8175f116f0536a7833b2c19102c2f62e",
-    "width": 1732,
-    "height": 2361,
-    "kind": "side",
-    "detection": false,
-    "role": "seen",
-    "n_cells": 465
    },
    {
     "set": "dsbi-test",
@@ -1485,10 +1353,10 @@
     "sha256": "2c8aa927fb0516218162d694ea3f2a11fcfa2752e3601470a09df1b10a70d145",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 849
+    "n_cells": 467
    },
    {
     "set": "dsbi-test",
@@ -1497,10 +1365,10 @@
     "sha256": "a68e85b1ddf23afa3062f9c823ea9aca24b2aed2701eafe409fd5bd5bfc86949",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 849
+    "n_cells": 382
    },
    {
     "set": "dsbi-test",
@@ -1509,10 +1377,10 @@
     "sha256": "6e2f999e5bfecceb493663ef1c369dfd77c3cfb1f692ec128d372aae7a0b58a4",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 903
+    "n_cells": 492
    },
    {
     "set": "dsbi-test",
@@ -1521,10 +1389,10 @@
     "sha256": "edc866335637285877690cdd1667b3e2e15c5acff236efa727a5602303772520",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 903
+    "n_cells": 411
    },
    {
     "set": "dsbi-test",
@@ -1533,10 +1401,10 @@
     "sha256": "2f279444ec4e2af846003f706af8ab16b30a8e310131577c74e5979bafdd20ce",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 816
+    "n_cells": 324
    },
    {
     "set": "dsbi-test",
@@ -1545,10 +1413,10 @@
     "sha256": "dea833c473270e6ff7decd0c521953941f96afc242e26a4a14db24b74213e1b9",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 816
+    "n_cells": 492
    },
    {
     "set": "dsbi-test",
@@ -1557,10 +1425,10 @@
     "sha256": "087ded38c99f875fd8dac526f52267601c56ffccae31f32ccfb713af403fc95d",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 706
+    "n_cells": 403
    },
    {
     "set": "dsbi-test",
@@ -1569,10 +1437,10 @@
     "sha256": "7cf2f796cf8de1511a58983bbb0d1971721ca7918ed259244f074860eeb6ad52",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 706
+    "n_cells": 303
    },
    {
     "set": "dsbi-test",
@@ -1581,10 +1449,10 @@
     "sha256": "0c9dd9cd078b3ce633dbdd273f3ebd6e0903205bae43c56808b915fbf9e7f915",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 734
+    "n_cells": 306
    },
    {
     "set": "dsbi-test",
@@ -1593,10 +1461,10 @@
     "sha256": "e47f8c5b9ee9fd5c29dac70f0080bd70a3e2c8c5b271cf388ce36d74fa150936",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 734
+    "n_cells": 428
    },
    {
     "set": "dsbi-test",
@@ -1605,10 +1473,10 @@
     "sha256": "183c4276276b6efb2322229a553dad8e24d82cc697894f14adfe9f0cb4fd9579",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 859
+    "n_cells": 454
    },
    {
     "set": "dsbi-test",
@@ -1617,10 +1485,10 @@
     "sha256": "59d8d59ba19da41ce6e62facbb1e6f10635e2e06a6645e040d71dd3acfcfc80c",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 859
+    "n_cells": 405
    },
    {
     "set": "dsbi-test",
@@ -1629,10 +1497,10 @@
     "sha256": "7383717b4e3c85fddf1126318c29bc1c8e21a531749d75d19a4eada8d03833c1",
     "width": 1716,
     "height": 2349,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 914
+    "n_cells": 448
    },
    {
     "set": "dsbi-test",
@@ -1641,10 +1509,10 @@
     "sha256": "b9892f484efcf973ab6569b981663a63739cf5fa04eb1087d104415c4d97f300",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 914
+    "n_cells": 466
    },
    {
     "set": "dsbi-test",
@@ -1653,10 +1521,10 @@
     "sha256": "80b5310b917fd1203f297a6ba7b7e992a6a3eabb811bd73c7e1d0d6a86816128",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 918
+    "n_cells": 429
    },
    {
     "set": "dsbi-test",
@@ -1665,10 +1533,10 @@
     "sha256": "a4ca47330dbba1c1c31dcc7982fe7f8ab8496ac47471aa2b8aeda7f791f002e1",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 918
+    "n_cells": 489
    },
    {
     "set": "dsbi-test",
@@ -1677,10 +1545,10 @@
     "sha256": "06761898d471a0e6db06c7dc8c2c353d754f65373e21f7dd27178e3b7aed19ea",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 784
+    "n_cells": 443
    },
    {
     "set": "dsbi-test",
@@ -1689,10 +1557,10 @@
     "sha256": "7c11488b82a99ee137bff6adaefd0c7af0a3ee490fcfa4750dcdf30520fd6ec8",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 784
+    "n_cells": 341
    },
    {
     "set": "dsbi-test",
@@ -1701,10 +1569,10 @@
     "sha256": "267823a4c0de36ba72f9029524c18c31006ad2270d439e6e931c3512cfe0ef12",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 826
+    "n_cells": 377
    },
    {
     "set": "dsbi-test",
@@ -1713,10 +1581,10 @@
     "sha256": "e75d3c60f5c3a5bed0bc68214ca6721b1ab43b9a3e0457c1e09bb9a6ec9a5bb6",
     "width": 1700,
     "height": 2338,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 826
+    "n_cells": 449
    },
    {
     "set": "dsbi-test",
@@ -1725,10 +1593,10 @@
     "sha256": "86e11aefb0202df80ff815601db3aabd88919a61295145278dbcff05cbf821a1",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 911
+    "n_cells": 427
    },
    {
     "set": "dsbi-test",
@@ -1737,10 +1605,10 @@
     "sha256": "14adbb0026e9bd70ddaaf1a2fb8fb4b5b5698ab81d3b5507ff6f2499afb32569",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 911
+    "n_cells": 484
    },
    {
     "set": "dsbi-test",
@@ -1749,10 +1617,10 @@
     "sha256": "5eed377d8566bc89944a4284cc8294f8f6517f2ba3ab46e7562fa105903e7307",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 853
+    "n_cells": 443
    },
    {
     "set": "dsbi-test",
@@ -1761,10 +1629,10 @@
     "sha256": "77d63960f8d84ec1001a653a9463e2d5f68bd157c405d0b017070e7885c5e9c2",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 870
+    "n_cells": 419
    },
    {
     "set": "dsbi-test",
@@ -1773,10 +1641,10 @@
     "sha256": "c9f4ecf51458368e45b167babf1bf0ae98d5d2a25bf20201034d9ac8a23a59fa",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 870
+    "n_cells": 451
    },
    {
     "set": "dsbi-test",
@@ -1785,10 +1653,10 @@
     "sha256": "0dbbd062065d7c14d1bdd5f2ea9cdea88d6ccf6fe6d47dc3940354a1e20438fc",
     "width": 1698,
     "height": 2334,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1020
+    "n_cells": 528
    },
    {
     "set": "dsbi-test",
@@ -1797,10 +1665,10 @@
     "sha256": "f70aa9bd06625088a512b97f4662d35301a9dc44ac5f33bd3af7c2b118c6a638",
     "width": 1714,
     "height": 2347,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1106
+    "n_cells": 558
    },
    {
     "set": "dsbi-test",
@@ -1809,10 +1677,10 @@
     "sha256": "b4f0be00d5fcdc7f442ea8e33c3941a9c3f00e77b50474962c9fb415d594537f",
     "width": 1718,
     "height": 2350,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1106
+    "n_cells": 548
    },
    {
     "set": "dsbi-test",
@@ -1821,7 +1689,7 @@
     "sha256": "0c5aad4ced64eb53f09c11dd5622ca060f02260934488b0bd9eb98574e7f3d72",
     "width": 1720,
     "height": 2352,
-    "kind": "single",
+    "kind": "front",
     "detection": true,
     "role": "seen",
     "n_cells": 95
@@ -1833,10 +1701,10 @@
     "sha256": "398de582f398906660e68b93e896f1f4a6744d894190a641486385266beb167e",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 702
+    "n_cells": 468
    },
    {
     "set": "dsbi-test",
@@ -1845,10 +1713,10 @@
     "sha256": "5f5b5b74b44a860ef7e0cd1696d1615a3d4ce710dea88464c6051e03623f97eb",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 705
+    "n_cells": 285
    },
    {
     "set": "dsbi-test",
@@ -1857,10 +1725,10 @@
     "sha256": "9a7a51401e2c62ca15f3dfb63e0159b950257b9812e6e614f909330d896d648b",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 705
+    "n_cells": 420
    },
    {
     "set": "dsbi-test",
@@ -1869,10 +1737,10 @@
     "sha256": "d23545f3718aa09b88d440e7e9ca8453259c828877439f4402b982d6935ceec8",
     "width": 1740,
     "height": 2367,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 799
+    "n_cells": 430
    },
    {
     "set": "dsbi-test",
@@ -1881,10 +1749,10 @@
     "sha256": "e29ce9bec4da2b32e55b5721329914470609dfcd5034d4e68e531c9ead0a9df5",
     "width": 1720,
     "height": 2352,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 799
+    "n_cells": 369
    },
    {
     "set": "dsbi-test",
@@ -1893,10 +1761,10 @@
     "sha256": "d2d5ba47d4f3e96499fab2597c17a252bfc49bf2abeb8370218dc0bb48e98309",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 654
+    "n_cells": 371
    },
    {
     "set": "dsbi-test",
@@ -1905,10 +1773,10 @@
     "sha256": "5a34bb2835b5a811494e6a1587dab0d12bccf6778a3018f1bf50c1aba0e27fb3",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 654
+    "n_cells": 283
    },
    {
     "set": "dsbi-test",
@@ -1917,10 +1785,10 @@
     "sha256": "f7bbae0f037faf7795db5922279561ff61d6b50e47a37519404ff1ae4b8c7061",
     "width": 1712,
     "height": 2346,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 796
+    "n_cells": 391
    },
    {
     "set": "dsbi-test",
@@ -1929,10 +1797,10 @@
     "sha256": "c4aefddedf4458d6cd63a2244b1fcaae4d00be75bae99002352d12212ea747c5",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 796
+    "n_cells": 405
    },
    {
     "set": "dsbi-test",
@@ -1941,22 +1809,10 @@
     "sha256": "140b46e71976c81944931b1c350fb2398ec425743b8f262a7101ed666c6df868",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 739
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/The Second Volume of Ninth Grade Chinese Book 1/SVNGCB1+2+verso.jpg",
-    "image": "dsbi/data/The Second Volume of Ninth Grade Chinese Book 1/SVNGCB1+2+verso.jpg",
-    "sha256": "c297ede4b690a3494eeb0656f83d107d040098b0a08053dfc848f3289cfb8cf7",
-    "width": 1700,
-    "height": 2338,
-    "kind": "single",
-    "detection": true,
-    "role": "seen",
-    "n_cells": 95
+    "n_cells": 331
    },
    {
     "set": "dsbi-test",
@@ -1965,10 +1821,10 @@
     "sha256": "d6499dea5268b276751408e9772a3b7f586ac3cae0a8a5927e17f60313fd032a",
     "width": 1724,
     "height": 2355,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 739
+    "n_cells": 408
    },
    {
     "set": "dsbi-test",
@@ -1977,10 +1833,10 @@
     "sha256": "86dbbe421f04390bc239a1b03506c8bee21420ae085a4fd661b8e5c169db4f82",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1035
+    "n_cells": 521
    },
    {
     "set": "dsbi-test",
@@ -1989,10 +1845,10 @@
     "sha256": "979b7b7e335682cfcf4dd5cb10810d7443e66141a19778ba224519fe5a57b296",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1035
+    "n_cells": 514
    },
    {
     "set": "dsbi-test",
@@ -2001,10 +1857,10 @@
     "sha256": "2d217469322090c9088e64204db6ac612fdc0a4838b85eccb1da316910a138cb",
     "width": 1716,
     "height": 2349,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 714
+    "n_cells": 461
    },
    {
     "set": "dsbi-test",
@@ -2013,10 +1869,10 @@
     "sha256": "740aa58e4a523426f035df6cf4a48c0e7bebd97db6f406e7b111eee46f7f16eb",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 714
+    "n_cells": 253
    },
    {
     "set": "dsbi-test",
@@ -2025,10 +1881,10 @@
     "sha256": "cadde14a7592279d75ecee8fa8fe1dbecd23c8b24976209bfc66a2150bd28a91",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 766
+    "n_cells": 410
    },
    {
     "set": "dsbi-test",
@@ -2037,10 +1893,10 @@
     "sha256": "a992ddc5121cd6134680b9c22ec7a4c32ba81b87962e2ec5215367abb7122bbc",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 766
+    "n_cells": 356
    },
    {
     "set": "dsbi-test",
@@ -2049,10 +1905,10 @@
     "sha256": "0620da91ab1a390b4265208279343b71657661c7a108a675dbf238f7df5fa531",
     "width": 1716,
     "height": 2349,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 702
+    "n_cells": 234
    },
    {
     "set": "dsbi-test",
@@ -2061,7 +1917,7 @@
     "sha256": "3c7d3b0d09923abe269e2bf4cb322f77fc105dbf239a28435ded62d41701689f",
     "width": 1704,
     "height": 2340,
-    "kind": "single",
+    "kind": "front",
     "detection": true,
     "role": "seen",
     "n_cells": 96
@@ -2073,22 +1929,10 @@
     "sha256": "e0826567e5bd45b6ee4dc248c3194823a2476978b1a29c33cdd5785e3803bc0e",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1005
-   },
-   {
-    "set": "dsbi-test",
-    "id": "dsbi-test:dsbi/data/The Second Volume of Ninth Grade Chinese Book 2/SVNGCB2+2+verso.jpg",
-    "image": "dsbi/data/The Second Volume of Ninth Grade Chinese Book 2/SVNGCB2+2+verso.jpg",
-    "sha256": "33e8caec589b78c500240a6cbbcfec149f96b7513e65398da95d001a6adf6c01",
-    "width": 1700,
-    "height": 2338,
-    "kind": "single",
-    "detection": true,
-    "role": "seen",
-    "n_cells": 96
+    "n_cells": 502
    },
    {
     "set": "dsbi-test",
@@ -2097,10 +1941,10 @@
     "sha256": "51284af10979f80b05482c7ceb8ff3415cc965bada9633bc393994f3980ae924",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 539
+    "n_cells": 464
    },
    {
     "set": "dsbi-test",
@@ -2109,10 +1953,10 @@
     "sha256": "bc526c702871c09540c0464da49a31629fa7e5336a3c491ed331f4f9615816d9",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 539
+    "n_cells": 75
    },
    {
     "set": "dsbi-test",
@@ -2121,10 +1965,10 @@
     "sha256": "20789695f22a12b1fbed528173873c3398433fc70ab8595c6bbdd0935550e595",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 844
+    "n_cells": 393
    },
    {
     "set": "dsbi-test",
@@ -2133,10 +1977,10 @@
     "sha256": "884c6590ec118da460b34210fc2cf8ddce8bbf6339e21a4760b5d6e130998d63",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 844
+    "n_cells": 451
    },
    {
     "set": "dsbi-test",
@@ -2145,10 +1989,10 @@
     "sha256": "b8e93bb7921268033d5eb50f82cc92b6c1ef3e673a429ad96fd02f8b0d6d546a",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1144
+    "n_cells": 578
    },
    {
     "set": "dsbi-test",
@@ -2157,10 +2001,10 @@
     "sha256": "ced86ac4c71149c6f8a1ff6ef97787a1bd4eb4f3f1444d0b3429c3eaaa8064b4",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1144
+    "n_cells": 566
    },
    {
     "set": "dsbi-test",
@@ -2169,10 +2013,10 @@
     "sha256": "62f73a9998f4e4853e683fc7ba8bc675814a16559189206904b3d1aa3eeae41d",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "seen",
-    "n_cells": 1005
+    "n_cells": 503
    }
   ],
   "dsbi-val": [
@@ -2183,10 +2027,10 @@
     "sha256": "aed2a6df6389ee3d2108a457d9ccf8517b4ddd82bf78e393207a158bb82c599d",
     "width": 1704,
     "height": 2340,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "dev",
-    "n_cells": 1050
+    "n_cells": 513
    },
    {
     "set": "dsbi-val",
@@ -2195,10 +2039,10 @@
     "sha256": "ebf8d74841be6a733b7e0a5a769554e79fc17a27dd4cbbff23216b857b2975be",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "dev",
-    "n_cells": 1050
+    "n_cells": 537
    },
    {
     "set": "dsbi-val",
@@ -2207,10 +2051,10 @@
     "sha256": "36e924a0fb7b137ab6c7cde17d1ceebcb4cfd9403096d9cd1d70efef0922b558",
     "width": 1716,
     "height": 2349,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "dev",
-    "n_cells": 845
+    "n_cells": 557
    },
    {
     "set": "dsbi-val",
@@ -2219,10 +2063,10 @@
     "sha256": "da51bc76bd12926cfe652510d2f50f9b8b79ed189bae98d8cf9218d6ed40efff",
     "width": 1708,
     "height": 2343,
-    "kind": "union",
+    "kind": "front",
     "detection": true,
     "role": "dev",
-    "n_cells": 935
+    "n_cells": 448
    }
   ],
   "braille-natural-test": [

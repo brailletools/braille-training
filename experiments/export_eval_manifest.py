@@ -16,6 +16,8 @@ Angelina loader re-splits the authors' test images into train/val/test -- AUDIT 
   angelina-uploaded   all 50 photos the authors designate as test (uploaded/test.txt)
   angelina-books-val  the authors' validation books (front side only is labeled)
   angelina-hand-val   the authors' validation handwritten pages
+  dsbi-test, dsbi-val     by default one item per page, its front (recto) side. What
+                          follows describes --dsbi-sides both.
   dsbi-test           the 88 test pages. Each page has a recto and a verso image. On 90 of
                       114 pages they are the same file, so one image carries both sides'
                       labels (a 'union' item). On the rest each side is deskewed
@@ -110,11 +112,14 @@ def angelina_items():
             yield item(name, jpg, angelina_data.load_csv(csv_path))
 
 
-def dsbi_items():
-    """One item per fully labeled image, from dsbi_data.collect_pages() -- the same logic
+def dsbi_items(sides_wanted='front'):
+    """With 'front' (default), one item per page: the recto image with its recto labels, so a
+    detection on a dent from the back of the page counts as false. With 'both':
+    one item per fully labeled image, from dsbi_data.collect_pages() -- the same logic
     that decides which DSBI pages may train the detector (AUDIT B3). Test pages form
     'dsbi-test'; the pages held out from training form 'dsbi-val'."""
-    for page in dsbi_data.collect_pages():
+    pages = dsbi_data.front_pages() if sides_wanted == 'front' else dsbi_data.collect_pages()
+    for page in pages:
         if page['split'] not in ('test', 'val'):
             continue
         set_name = f"dsbi-{page['split']}"
@@ -122,7 +127,7 @@ def dsbi_items():
             members = [(side, jpg, [txt]) for side, (jpg, txt) in page['sides'].items()]
         else:
             jpg = next(iter(page['sides'].values()))[0]
-            members = [('both', jpg, [txt for _, txt in page['sides'].values()])]
+            members = [('both', jpg, [txt for _, txt in page['sides'].values()])]   # or just recto
         for side, jpg, txts in members:
             width, height = oriented_size(jpg)
             cells = []
@@ -210,11 +215,13 @@ def main():
     ap.add_argument('--splits-out', default=str(SPLITS_OUT))
     ap.add_argument('--box-shape', default=DEFAULT_BOX_SHAPE, choices=[*BOX_SHAPES, 'none'],
                     help='shape of the ground-truth boxes; match the models being scored')
+    ap.add_argument('--dsbi-sides', default='front', choices=['front', 'both'],
+                    help='which sides of DSBI pages are ground truth; match the models being scored')
     args = ap.parse_args()
     global BOX_SHAPE
     BOX_SHAPE = None if args.box_shape == 'none' else args.box_shape
 
-    items = [*angelina_items(), *dsbi_items(), *natural_items(), *negative_items(),
+    items = [*angelina_items(), *dsbi_items(args.dsbi_sides), *natural_items(), *negative_items(),
              *braillebench_items(), *braillebook_items()]
     for it in items:
         it['role'] = ROLES[it['set']]      # a set without a role is an error, on purpose
