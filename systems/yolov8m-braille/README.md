@@ -28,6 +28,10 @@ ROLE=seen bash bench/compare_system.sh
 
 Their whole-image method keeps their 300-cell limit.
 
+For the character score at IoU 0.5 (Ovodov's definition), make the manifest with
+`--box-shape wide` and add `--truth-shape wide` with the system's own convention as
+`--pred-shape` (ours: `narrow`; this model's boxes look wide, not established).
+
 ## Seen in a first check (2 development pages per set; not a result)
 
 - `whole` mode matches the ultralytics library on three pages: same boxes (at least 99.7%

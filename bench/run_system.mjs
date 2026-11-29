@@ -1,5 +1,10 @@
 #!/usr/bin/env node
-// Runs another group's reader on the evaluation manifest, with a choice of tiling.
+// Runs a reader on the evaluation manifest, with a choice of tiling.
+//
+//   --system yolov8m-braille (default) or ours. 'ours' reads with --tiling scaled only, as the
+//   web editor does, and needs --detector and --classifier.
+//   --pred-shape and --truth-shape (wide|narrow) redraw the system's boxes in the labels'
+//   convention for the IoU 0.5 score; make the manifest with the same --box-shape.
 //
 //   node bench/run_system.mjs --cells CELLS.json --out OUT.json --tiling whole|tiles|scaled
 //        [--role dev|seen] [--sets a,b] [--limit N] [--target-cell-px N] [--model PATH] [--final]
@@ -16,7 +21,10 @@ import sharp from 'sharp';
 
 import { detectScaleNormalized, detectTiled, TARGET_CELL_PX, TILE_SIZE } from '../../brailleocr/js/src/tiling.js';
 import { selectItems } from '../eval/metrics.js';
-import { scoreCells } from './score.js';
+import { CellClassifier } from '../../brailleocr/js/src/classifier.js';
+import { CellDetector } from '../../brailleocr/js/src/detector.js';
+import { readPage } from '../../brailleocr/js/src/orientation.js';
+import { BOX_SHAPES, characterF1, scoreCells } from './score.js';
 import { Yolo64Detector } from './yolo64.js';
 
 const TILINGS = {
@@ -30,7 +38,11 @@ const a = {};
 for (let i = 0; i < argv.length; i++) {
 	if (argv[i].startsWith('--')) a[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') || argv[i + 1] === undefined ? true : argv[++i];
 }
-if (!a.cells || !a.out || !Object.hasOwn(TILINGS, a.tiling)) {
+const system = a.system ?? 'yolov8m-braille';
+const shapes = { from: a['pred-shape'], to: a['truth-shape'] };
+const badShape = Boolean(shapes.from) !== Boolean(shapes.to) || [shapes.from, shapes.to].some((s) => s && !Object.hasOwn(BOX_SHAPES, s));
+const badOurs = system === 'ours' && (a.tiling !== 'scaled' || !a.detector || !a.classifier);
+if (!a.cells || !a.out || !Object.hasOwn(TILINGS, a.tiling) || !['ours', 'yolov8m-braille'].includes(system) || badShape || badOurs) {
 	console.error('usage: node bench/run_system.mjs --cells FILE --out FILE --tiling whole|tiles|scaled [--role dev] [--limit N]');
 	process.exit(2);
 }
@@ -51,10 +63,20 @@ if (problem) {
 const per = {};
 const items = a.limit ? chosen.filter((i) => (per[i.set] = (per[i.set] ?? 0) + 1) <= Number(a.limit)) : chosen;
 
-const modelPath = resolve(a.model ?? join(repos, 'retrain/systems/yolov8m-braille/yolov8_braille.onnx'));
-const classes = readFileSync(join(dirname(modelPath), 'classes.txt'), 'utf8').trim().split('\n');
-const ort = createRequire(join(repos, 'brailleocr/js/package.json'))('onnxruntime-web');
-const detector = new Yolo64Detector(ort, await ort.InferenceSession.create(modelPath), classes);
+let modelPath;
+let read;
+if (system === 'ours') {
+	modelPath = resolve(a.detector);
+	const detector = await CellDetector.load(modelPath);
+	const classifier = await CellClassifier.load(resolve(a.classifier));
+	read = async (image) => (await readPage(detector, classifier, image, { confThreshold: 0.15, targetCellPx })).cells;
+} else {
+	modelPath = resolve(a.model ?? join(repos, 'retrain/systems/yolov8m-braille/yolov8_braille.onnx'));
+	const classes = readFileSync(join(dirname(modelPath), 'classes.txt'), 'utf8').trim().split('\n');
+	const ort = createRequire(join(repos, 'brailleocr/js/package.json'))('onnxruntime-web');
+	const detector = new Yolo64Detector(ort, await ort.InferenceSession.create(modelPath), classes);
+	read = (image) => TILINGS[a.tiling](detector, image, targetCellPx);
+}
 
 const rows = [];
 for (const [k, item] of items.entries()) {
@@ -63,8 +85,11 @@ for (const [k, item] of items.entries()) {
 	if (info.width !== item.width || info.height !== item.height) throw new Error(`${item.image}: size does not match the manifest`);
 	const image = { rgb: Float32Array.from(data), width: info.width, height: info.height };
 	const t0 = Date.now();
-	const cells = await TILINGS[a.tiling](detector, image, targetCellPx);
-	rows.push({ ...scoreCells(item, cells), seconds: (Date.now() - t0) / 1000 });
+	const cells = await read(image);
+	rows.push({ ...scoreCells(item, cells, shapes), seconds: (Date.now() - t0) / 1000 });
 	console.error(`${k + 1}/${items.length}`);
-	writeFileSync(a.out, JSON.stringify({ system: 'yolov8m-braille', detectorPath: relative(repos, modelPath), tiling: a.tiling, targetCellPx: a.tiling === 'scaled' ? targetCellPx : null, rows }));
+	writeFileSync(a.out, JSON.stringify({ system, boxShapes: shapes, detectorPath: relative(repos, modelPath), tiling: a.tiling, targetCellPx: a.tiling === 'scaled' ? targetCellPx : null, rows }));
+}
+for (const [set, s] of Object.entries(characterF1(rows))) {
+	console.log(`${set}: character IoU 0.5, ${s.images} images pooled: precision ${(100 * s.precision).toFixed(1)}%  recall ${(100 * s.recall).toFixed(1)}%  F1 ${(100 * s.f1).toFixed(1)}%`);
 }
