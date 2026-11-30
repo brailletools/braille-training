@@ -44,6 +44,7 @@ import statistics
 from pathlib import Path
 
 import PIL.Image
+import PIL.ImageOps
 import yaml
 
 import angelina_data
@@ -61,15 +62,20 @@ NEGATIVE_NATIVE_SIZES = (640, 1280)   # native tile sizes cut from images with n
 NEGATIVE_TILES_PER_SIZE = 4
 
 
+def _open_upright(img_path):
+    """The image with its EXIF orientation applied: the frame the labels are drawn in, and
+    the one the readers and eval/run.mjs see."""
+    with PIL.Image.open(img_path) as im:
+        return PIL.ImageOps.exif_transpose(im)
+
+
 def _angelina_cells(ann_path, img_path):
     return angelina_data.load_csv(ann_path)
 
 
 def _dsbi_cells(page, img_path):
     """`page` is a dsbi_data page ('union' or 'single'): one image, every side's labels."""
-    with PIL.Image.open(img_path) as im:
-        w, h = im.size
-    return dsbi_data.load_page_cells(page, w, h)
+    return dsbi_data.load_page_cells(page, *_open_upright(img_path).size)
 
 
 def _dsbi_entries(sides='front'):
@@ -90,7 +96,7 @@ def _dsbi_entries(sides='front'):
 
 
 def _braille_natural_cells(ann_path, img_path):
-    return braille_natural_data.load_voc_xml(ann_path)
+    return braille_natural_data.load_voc_xml(ann_path, _open_upright(img_path).size)
 
 
 # (source tag, dataset root, collect_images(), cells-loader(ann_path, img_path), supports_multiclass)
@@ -254,32 +260,30 @@ def main():
         print(f"Processing {len(entries)} {tag} images …")
         for img_path, ann_path, split in entries:
             base_stem = f'{tag}_{unique_stem(img_path, root)}'
-            with PIL.Image.open(img_path) as img:
-                img.load()
-                img_w, img_h = img.size
-                cells = canonical_boxes(load_cells(ann_path, img_path), img_w, img_h, box_shape)
-                tiles = tile_image(img, cells, img_w, img_h, args.empty_tile_frac, rng,
-                                   args.target_cell_px)
-                background += sum(1 for _, tc in tiles if not tc)
-                for i, (tile_img, tile_cells) in enumerate(tiles):
-                    stem = base_stem if len(tiles) == 1 else f'{base_stem}_tile{i}'
-                    tile_img.save(out_dir / 'images' / split / f'{stem}.jpg', quality=92)
-                    write_label_file(tile_cells, out_dir / 'labels' / split / f'{stem}.txt',
-                                      args.single_class)
-                    counts[split] += 1
+            img = _open_upright(img_path)
+            img_w, img_h = img.size
+            cells = canonical_boxes(load_cells(ann_path, img_path), img_w, img_h, box_shape)
+            tiles = tile_image(img, cells, img_w, img_h, args.empty_tile_frac, rng,
+                               args.target_cell_px)
+            background += sum(1 for _, tc in tiles if not tc)
+            for i, (tile_img, tile_cells) in enumerate(tiles):
+                stem = base_stem if len(tiles) == 1 else f'{base_stem}_tile{i}'
+                tile_img.save(out_dir / 'images' / split / f'{stem}.jpg', quality=92)
+                write_label_file(tile_cells, out_dir / 'labels' / split / f'{stem}.txt',
+                                  args.single_class)
+                counts[split] += 1
 
     if negatives:
         print(f"Processing {len(negatives)} not_braille images as background …")
         for img_path, split in negatives:
             base_stem = f'negative_{unique_stem(img_path, angelina_data.ANGELINA)}'
-            with PIL.Image.open(img_path) as img:
-                img = img.convert('RGB')
-                for i, tile in enumerate(negative_tiles(img, rng)):
-                    stem = f'{base_stem}_tile{i}'
-                    tile.save(out_dir / 'images' / split / f'{stem}.jpg', quality=92)
-                    write_label_file([], out_dir / 'labels' / split / f'{stem}.txt', args.single_class)
-                    counts[split] += 1
-                    background += 1
+            img = _open_upright(img_path).convert('RGB')
+            for i, tile in enumerate(negative_tiles(img, rng)):
+                stem = f'{base_stem}_tile{i}'
+                tile.save(out_dir / 'images' / split / f'{stem}.jpg', quality=92)
+                write_label_file([], out_dir / 'labels' / split / f'{stem}.txt', args.single_class)
+                counts[split] += 1
+                background += 1
 
     names = {0: 'cell'} if args.single_class else {i: format(i, '06b')[::-1] for i in range(N_CLASSES)}
     dataset_yaml = {

@@ -149,8 +149,8 @@ def dsbi_items(sides_wanted='front'):
 def natural_items():
     for jpg, xml, split in braille_natural_data.collect_images():
         if split == 'test':
-            yield item('braille-natural-test', jpg, braille_natural_data.load_voc_xml(xml),
-                       labels='boxes-only')
+            cells = braille_natural_data.load_voc_xml(xml, oriented_size(jpg))
+            yield item('braille-natural-test', jpg, cells, labels='boxes-only')
 
 
 def negative_items():

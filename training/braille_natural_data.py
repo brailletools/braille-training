@@ -41,17 +41,27 @@ def collect_images():
     return entries
 
 
-def load_voc_xml(xml_path):
-    """Return cells as fractional (l, t, r, b) — no label/bits6 (see module docstring)."""
+def load_voc_xml(xml_path, img_size):
+    """Return cells as fractional (l, t, r, b) — no label/bits6 (see module docstring).
+
+    `img_size` is the image's (width, height) with its EXIF orientation applied, which is the
+    frame the boxes are drawn in. The XML's own <size> is only checked against it: for a
+    rotated photo (img_42) it records the size as stored, with width and height swapped."""
     root = ET.parse(xml_path).getroot()
     size = root.find('size')
-    img_w, img_h = int(size.find('width').text), int(size.find('height').text)
+    recorded = int(size.find('width').text), int(size.find('height').text)
+    img_w, img_h = img_size
+    if recorded not in ((img_w, img_h), (img_h, img_w)):
+        raise ValueError(f'{xml_path}: size {recorded} does not match the image {(img_w, img_h)}')
 
     cells = []
     for obj in root.findall('object'):
         box = obj.find('bndbox')
         x0, y0 = float(box.find('xmin').text), float(box.find('ymin').text)
         x1, y1 = float(box.find('xmax').text), float(box.find('ymax').text)
+        if x1 > img_w or y1 > img_h:
+            raise ValueError(f'{xml_path}: box ({x0}, {y0}, {x1}, {y1}) is outside the '
+                             f'{img_w}x{img_h} image')
         cells.append({
             'frac_bbox': (x0 / img_w, y0 / img_h, x1 / img_w, y1 / img_h),
             'label': None,

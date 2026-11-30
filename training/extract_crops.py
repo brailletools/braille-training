@@ -33,6 +33,7 @@ import csv
 from pathlib import Path
 
 import PIL.Image
+import PIL.ImageOps
 
 import angelina_data
 import data_policy
@@ -122,7 +123,7 @@ def main():
     counts = {}
     for img_path, ann_path, split, source, side in entries:
         with PIL.Image.open(img_path) as img:
-            img = img.convert('RGB')
+            img = PIL.ImageOps.exif_transpose(img).convert('RGB')
             root = (dsbi_data.DSBI if source == 'dsbi' else angelina_data.ANGELINA)
             base = f'{source}_{unique_stem(img_path, root)}'
             for idx, cell in enumerate(load_cells(ann_path, img, source, box_shape)):
