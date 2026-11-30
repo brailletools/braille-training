@@ -85,9 +85,9 @@ async function scoreItem(item, image, models, rotationOpt, detectOpts = {}) {
 		}
 	}
 	if (truth.length && truth.every((c) => c.bits)) {
-		// Classify the ground-truth boxes on the upright image: isolates the classifier.
-		const turned = page.rotation === 0 ? image : await loadRgb(join(models.dataRoot, item.image));
-		const upright = light === 'bottom' ? invertImage(turned) : turned;
+		// Classify the ground-truth boxes on the image as loaded, whose coordinates they are in
+		// (readPage turns a copy): isolates the classifier.
+		const upright = light === 'bottom' ? invertImage(image) : image;
 		const bits = await classifier.classify(upright.rgb, upright.width, upright.height, truth);
 		const by = {};
 		truth.forEach((c, k) => {
@@ -147,9 +147,9 @@ const repos = resolve(here, '..', '..');
 const pick = (explicit, name) => explicit ?? [join(repos, 'webeditor/static/models', name), join(repos, 'dataset/models', name)].find(existsSync);
 const detectorPath = pick(a.detector, 'cell_detector.onnx');
 const classifierPath = pick(a.classifier, 'cell_classifier.onnx');
-async function loadModels(dataRoot) {
+async function loadModels() {
 	if (!detectorPath || !classifierPath) throw new Error('no ONNX models found; pass --detector and --classifier');
-	return { detector: await CellDetector.load(detectorPath), classifier: await CellClassifier.load(classifierPath), dataRoot };
+	return { detector: await CellDetector.load(detectorPath), classifier: await CellClassifier.load(classifierPath) };
 }
 if (!a.cells || !a.out) {
 	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation 0|90|180|270] [--light top|bottom]\n       node eval/run.mjs --summarize FILE');
@@ -183,7 +183,7 @@ if (a.limit) {
 	items = items.filter((i) => (per[i.set] = (per[i.set] ?? 0) + 1) <= Number(a.limit));
 }
 
-const models = await loadModels(dataRoot);
+const models = await loadModels();
 const rows = [];
 // Model paths are recorded relative to the folder holding the repositories, so a results file
 // that gets committed doesn't carry anyone's home directory.
