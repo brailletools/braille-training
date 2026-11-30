@@ -43,6 +43,7 @@ import random
 import statistics
 from pathlib import Path
 
+import PIL.ExifTags
 import PIL.Image
 import PIL.ImageOps
 import yaml
@@ -69,13 +70,21 @@ def _open_upright(img_path):
         return PIL.ImageOps.exif_transpose(im)
 
 
+def _upright_size(img_path):
+    """_open_upright(img_path).size, read from the file's header without decoding it."""
+    with PIL.Image.open(img_path) as im:
+        w, h = im.size
+        # EXIF orientations 5 to 8 turn the image a quarter turn
+        return (h, w) if im.getexif().get(PIL.ExifTags.Base.Orientation, 1) >= 5 else (w, h)
+
+
 def _angelina_cells(ann_path, img_path):
     return angelina_data.load_csv(ann_path)
 
 
 def _dsbi_cells(page, img_path):
     """`page` is a dsbi_data page ('union' or 'single'): one image, every side's labels."""
-    return dsbi_data.load_page_cells(page, *_open_upright(img_path).size)
+    return dsbi_data.load_page_cells(page, *_upright_size(img_path))
 
 
 def _dsbi_entries(sides='front'):
@@ -96,7 +105,7 @@ def _dsbi_entries(sides='front'):
 
 
 def _braille_natural_cells(ann_path, img_path):
-    return braille_natural_data.load_voc_xml(ann_path, _open_upright(img_path).size)
+    return braille_natural_data.load_voc_xml(ann_path, _upright_size(img_path))
 
 
 # (source tag, dataset root, collect_images(), cells-loader(ann_path, img_path), supports_multiclass)

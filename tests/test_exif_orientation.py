@@ -4,6 +4,7 @@ tiled or cropped, because that is the frame its labels are drawn in. Synthetic i
 """
 import sys
 
+import PIL.ExifTags
 import PIL.Image
 import pytest
 
@@ -88,3 +89,13 @@ def test_labels_that_do_not_fit_the_image_are_refused(tmp_path, size, box, messa
     xml = voc_xml(tmp_path / 'bad.xml', size, box)
     with pytest.raises(ValueError, match=message):
         braille_natural_data.load_voc_xml(xml, UPRIGHT)
+
+
+@pytest.mark.parametrize('orientation', range(1, 9))
+def test_size_from_the_header_matches_the_upright_image(tmp_path, orientation):
+    path = tmp_path / 'photo.jpg'
+    exif = PIL.Image.Exif()
+    exif[PIL.ExifTags.Base.Orientation] = orientation
+    PIL.Image.new('RGB', (40, 20)).save(path, exif=exif)
+
+    assert pyd._upright_size(path) == pyd._open_upright(path).size
