@@ -55,7 +55,10 @@ def translate(braille, table, lou):
         if not line:
             continue
         proc = subprocess.run([lou, '-b', table], input=line, capture_output=True, text=True, timeout=20)
-        out.append(proc.stdout.strip() if proc.returncode == 0 else '')
+        if proc.returncode != 0:    # an empty translation would be scored as a misreading
+            raise RuntimeError(f'{lou} -b {table} failed with status {proc.returncode} on {line!r}: '
+                               f'{proc.stderr.strip()}')
+        out.append(proc.stdout.strip())
     return ' '.join(out).strip()
 
 
