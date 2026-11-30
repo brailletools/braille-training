@@ -14,8 +14,10 @@ The sets follow each dataset's own designation, not this repo's training loaders
 Angelina loader re-splits the authors' test images into train/val/test -- AUDIT B1):
 
   angelina-uploaded   all 50 photos the authors designate as test (uploaded/test.txt)
-  angelina-books-val  the authors' validation books (front side only is labeled)
-  angelina-hand-val   the authors' validation handwritten pages
+  angelina-books-val  the authors' 'validation' books (front side only is labeled)
+  angelina-hand-val   the authors' 'validation' handwritten pages. Both are the test set of
+                      their paper, so they are 'seen' here, not development data (AUDIT J)
+  angelina-dev        one book and one writer held out of the authors' training lists
   dsbi-test, dsbi-val     by default one item per page, its front (recto) side. What
                           follows describes --dsbi-sides both.
   dsbi-test           the 88 test pages. Each page has a recto and a verso image. On 90 of
@@ -110,6 +112,9 @@ def angelina_items():
             if not csv_path.exists():
                 raise SystemExit(f'missing labels for {jpg}')
             yield item(name, jpg, angelina_data.load_csv(csv_path))
+    for jpg, csv_path, split in angelina_data.collect_images():
+        if split == 'val':
+            yield item('angelina-dev', jpg, angelina_data.load_csv(csv_path))
 
 
 def dsbi_items(sides_wanted='front'):
@@ -203,7 +208,8 @@ def braillebook_items():
 #             would-be test set has been looked at, so it is 'seen')
 #   seen      meant as a test, but results were looked at while changing the reader
 #   held-out  not yet run; scored once, at the end
-ROLES = {'angelina-books-val': 'dev', 'angelina-hand-val': 'dev', 'dsbi-val': 'dev',
+ROLES = {'angelina-dev': 'dev', 'dsbi-val': 'dev',
+         'angelina-books-val': 'seen', 'angelina-hand-val': 'seen',
          'angelina-uploaded': 'seen', 'dsbi-test': 'seen', 'braille-natural-test': 'seen',
          'not-braille': 'seen', 'braillebench': 'seen', 'braillebook': 'held-out'}
 

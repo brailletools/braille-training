@@ -13,7 +13,12 @@
 #           classifier. Scored on front-side truth, beside `narrow` and the July models
 #           rescored on that same truth. The other arms train and score on both sides.
 #
-# One more arm is not part of the experiment:
+# Two more arms are not part of the experiment and run only when asked for:
+#   study   the `front` recipe on the 2026-11-29 split (training/angelina_data.py): the
+#           authors' 49 'val' pages neither train nor validate, and new development pages
+#           choose the weights. Trains its own classifier. Run it with
+#             ARMS=study caffeinate -i bash experiments/retrain_box_shape.sh
+#           The older arms' development scores used the old split: do not compare them.
 #   release the model to ship: the `front` recipe with --release, so detector and classifier
 #           also train on the test sets already looked at (training/data_policy.py). Score it
 #           on development sets only. Run it with
@@ -94,6 +99,7 @@ for S in $ARMS; do
         narrow) SHAPE=narrow; PX=30; CLF=narrow ;;
         wide42) SHAPE=wide;   PX=42; CLF=wide ;;
         front)  SHAPE=narrow; PX=30; CLF=narrow; SIDES=front ;;
+        study)  SHAPE=narrow; PX=30; CLF=study; SIDES=front ;;
         release) SHAPE=narrow; PX=30; CLF=release; SIDES=front; DATA_FLAGS=(--release)
                  if [ -n "${NATURAL_EXCLUDE:-}" ]; then
                      DET_DATA_FLAGS=(--natural-exclude "$NATURAL_EXCLUDE")

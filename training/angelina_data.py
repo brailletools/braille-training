@@ -59,29 +59,45 @@ def _listed(list_file):
     return paths
 
 
+# One whole book and one writer, held out of the authors' training lists for development
+# (2026-11-29): every page of these folders in a train list validates and never trains.
+DEV_FOLDERS = {('books', 'telefon'), ('handwritten', 'ang_redmi')}
+
+
 def collect_images():
     """
-    Return list of (img_path, csv_path, split) for every labeled Angelina image, using
-    the authors' own train/val/test designation (see the README in the dataset):
+    Return list of (img_path, csv_path, split) for every labeled Angelina image:
 
-      books/train.txt, books/val.txt              train / val
-      handwritten/train.txt, handwritten/val.txt  train / val
-      uploaded/test.txt                           test (all 50 user-upload photos)
+      books/train.txt, handwritten/train.txt   train, except DEV_FOLDERS: val
+      books/val.txt, handwritten/val.txt       test
+      uploaded/test.txt                        test (all 50 user-upload photos)
+
+    The authors' 49 books and handwriting 'val' pages are the test set of their paper
+    (Ovodov 2021, matching counts), so they neither train nor validate a study model
+    (AUDIT J). We chose settings on them before 2026-11-29, so they count as seen.
 
     The 50 uploaded photos are the authors' real-photo test set. This loader used to
     re-split them 34 train / 8 val / 8 test, so most of the test set was trained on
     (AUDIT B1). A missing image or label file raises rather than being skipped.
     """
     entries = []
-    for subdir, split_files in (('books', (('train', 'train.txt'), ('val', 'val.txt'))),
-                                ('handwritten', (('train', 'train.txt'), ('val', 'val.txt'))),
+    found = set()
+    for subdir, split_files in (('books', (('train', 'train.txt'), ('test', 'val.txt'))),
+                                ('handwritten', (('train', 'train.txt'), ('test', 'val.txt'))),
                                 ('uploaded', (('test', 'test.txt'),))):
         for split, list_file in split_files:
             for jp in _listed(ANGELINA / subdir / list_file):
                 cp = jp.with_suffix('.csv')
                 if not jp.exists() or not cp.exists():
                     raise FileNotFoundError(f'{list_file.name}: missing {jp if not jp.exists() else cp}')
-                entries.append((jp, cp, split))
+                folder = (subdir, jp.relative_to(ANGELINA / subdir).parts[0])
+                if split == 'train' and folder in DEV_FOLDERS:
+                    found.add(folder)
+                    entries.append((jp, cp, 'val'))
+                else:
+                    entries.append((jp, cp, split))
+    if found != DEV_FOLDERS:     # a renamed folder would quietly leave no development pages
+        raise ValueError(f'development folders not in the train lists: {DEV_FOLDERS - found}')
     return entries
 
 

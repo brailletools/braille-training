@@ -102,9 +102,36 @@ needs_dataset = pytest.mark.skipif(not angelina_data.ANGELINA.exists() or not ds
 def test_angelina_uses_the_authors_splits_and_all_50_user_uploads_are_test():
     entries = angelina_data.collect_images()
     by_split = {s: [e for e in entries if e[2] == s] for s in ('train', 'val', 'test')}
-    assert len(by_split['test']) == 50
-    assert all('test2' in str(jp) for jp, _, _ in by_split['test'])
+    uploads = [e for e in by_split['test'] if 'test2' in str(e[0])]
+    assert len(uploads) == 50
     assert not any('test2' in str(jp) for jp, _, _ in by_split['train'] + by_split['val'])
+
+
+@needs_dataset
+def test_the_authors_val_pages_are_not_used_by_a_study_model():
+    split_of = {jp: split for jp, _, split in angelina_data.collect_images()}
+    for subdir in ('books', 'handwritten'):
+        listed = angelina_data._listed(angelina_data.ANGELINA / subdir / 'val.txt')
+        assert {split_of[jp] for jp in listed} == {'test'}
+
+
+@needs_dataset
+def test_development_pages_are_whole_folders_held_out_of_the_train_lists():
+    entries = angelina_data.collect_images()
+    def folder(jp):
+        return jp.relative_to(angelina_data.ANGELINA).parts[:2]
+    dev = [jp for jp, _, split in entries if split == 'val']
+    assert len(dev) == 23
+    assert {folder(jp) for jp in dev} == angelina_data.DEV_FOLDERS
+    assert not any(folder(jp) in angelina_data.DEV_FOLDERS
+                   for jp, _, split in entries if split == 'train')
+
+
+@needs_dataset
+def test_a_missing_development_folder_is_an_error(monkeypatch):
+    monkeypatch.setattr(angelina_data, 'DEV_FOLDERS', {('books', 'no-such-book')})
+    with pytest.raises(ValueError, match='no-such-book'):
+        angelina_data.collect_images()
 
 
 @needs_dataset

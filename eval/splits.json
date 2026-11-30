@@ -511,7 +511,7 @@
     "sha256": "fab4d002130330c7a527c6c52fbf9bcddbe7574fcf5b684da774b66d56bf48ea",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 169
    },
    {
@@ -521,7 +521,7 @@
     "sha256": "51fa6bca5730cf1b205217b4c976368bc6f614152a86babe7dda91125ad7527e",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 200
    },
    {
@@ -531,7 +531,7 @@
     "sha256": "18f258eab72765614ce33ef718d1949feebb34f34f20d0ac61568ea57c8a713a",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 173
    },
    {
@@ -541,7 +541,7 @@
     "sha256": "c068b1e8b9777ac6865b8c4fefecadbf022e501272425c5f530d1f9fe0a0b2db",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 261
    },
    {
@@ -551,7 +551,7 @@
     "sha256": "ca11f3c7b6aa42efb6ba55ac383c3ff0dd0d64c15f9b147dceea32bbe7e6e6ac",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 314
    },
    {
@@ -561,7 +561,7 @@
     "sha256": "bc499b824e49e1503d0c6258e67d53a5a94d679dbc8e9bf19e069236218aff74",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 298
    },
    {
@@ -571,7 +571,7 @@
     "sha256": "71b5705f0ba85703d0d51bd71cf5c27ee45dcd391e1068529473f5b2f15bbe7f",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 261
    },
    {
@@ -581,7 +581,7 @@
     "sha256": "f03dcca51b2cd4740888eb7f88ec6ab29abbb2bf207e2f9a1c24439e3abc7858",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 314
    },
    {
@@ -591,7 +591,7 @@
     "sha256": "28281ae772a29afa799e69fbf13871a9e035f7930fc0b0b33f65711aaf8bfcf1",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 298
    },
    {
@@ -601,7 +601,7 @@
     "sha256": "5679be43c38f8104378f286a737704aab0211123d90a31d5dada8014872cf39f",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 377
    },
    {
@@ -611,7 +611,7 @@
     "sha256": "25179bea930869997704e3d5557ebcfce8fce125b17de2375d54413348601650",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 185
    },
    {
@@ -621,7 +621,7 @@
     "sha256": "a97524c37be5dd8ee7478c2af082d4f046eee327f697bbff76f265da82d8163c",
     "width": 1024,
     "height": 1536,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 200
    },
    {
@@ -631,7 +631,7 @@
     "sha256": "1e57cb0558a75a291294e979548498f62a024475990be579a513e8164a6be5c2",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 216
    },
    {
@@ -641,7 +641,7 @@
     "sha256": "295ed5cbbd73f34cbcc67b0941d7bb609cddcab047fd9dcd41b71c71d41d13f9",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 313
    },
    {
@@ -651,7 +651,7 @@
     "sha256": "7138d80de7dbffb64dd75de13bfdcdc5dc5ca1ea53c79f71d13fda097de9870e",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 296
    },
    {
@@ -661,7 +661,7 @@
     "sha256": "45eccf3f2c12f49417665fd3fa0b3965013e8a74ae8013ce2193f6679535ce42",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 393
    },
    {
@@ -671,7 +671,7 @@
     "sha256": "786e7675d28f27abe7329ad5f2f2689cc76175e67e7b7069e919f82aacc36d6b",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 335
    },
    {
@@ -681,7 +681,7 @@
     "sha256": "63793c881e815a64cb6b73bc7f98426151ebe219fcfc5bdc1dc90fd9b60b3a05",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 311
    },
    {
@@ -691,7 +691,7 @@
     "sha256": "efbb9ef1a26093dee26095db08440ee4523980bd12ff6bb1ad0d14c0f3765e14",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 440
    },
    {
@@ -701,7 +701,7 @@
     "sha256": "46268de5320bd7836059760b9a79e1fa9f80cad6e2f5c385e9f5495d3002641a",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 487
    },
    {
@@ -711,7 +711,7 @@
     "sha256": "479f2dd3fa8f95001a4c74aea977981f69ec0cf8ef58e18a6c374f09c30fb4e7",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 489
    },
    {
@@ -721,7 +721,7 @@
     "sha256": "12c4fa94a278ae0d19185f1dc98c6bc8b239e6e3008e503670f322d2eaf7cdcd",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 399
    },
    {
@@ -731,7 +731,7 @@
     "sha256": "3336f4f62b94b1b0c0d45ae96ec718fd491052f8de6c0211a5b07c3dbd27091d",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 476
    },
    {
@@ -741,7 +741,7 @@
     "sha256": "86a1357028096836aed4dadc0f0ec9d2ad202ee378544ee19931464e198a624a",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 390
    },
    {
@@ -751,7 +751,7 @@
     "sha256": "4ce5d5809318d24c353b691873034b657178e50a0e9cfa49a4293877757e2f1e",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 354
    },
    {
@@ -761,7 +761,7 @@
     "sha256": "26a74dba2b7a5f24b7c8eaa46318322b3c02b24c71ac846316934bfcb4c6b292",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 305
    },
    {
@@ -771,7 +771,7 @@
     "sha256": "b0f90b2bd76afd4b7a13bca323e8cdb35ca3f9d64869dd028e899c38cf25b2da",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 312
    },
    {
@@ -781,7 +781,7 @@
     "sha256": "e376382e75eec72c71c913e155af0c855050c323de4832b17b358ded598a362d",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 323
    },
    {
@@ -791,7 +791,7 @@
     "sha256": "51c1b1720e352835520adab17f046b879d0288b0177e6cbcc3279d6bc751c738",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 259
    },
    {
@@ -801,7 +801,7 @@
     "sha256": "247b25eccbe8caa9f7b14b873f8f255e9fe1d142c06c1c36c52e7bf3f8a9dd71",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 397
    },
    {
@@ -811,7 +811,7 @@
     "sha256": "c9c60beaa8f06325074c8cbc3f9873b9f4bc3450e9dde02257ceb8c0ae54da3d",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 297
    },
    {
@@ -821,7 +821,7 @@
     "sha256": "67be6e7c10b140034c33f5b93ebd39f87a4900b9e32eb7769bd3c39a2157a23f",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 375
    },
    {
@@ -831,7 +831,7 @@
     "sha256": "a047814ca545114d9caa6ccf278433fe79a3af4e884b47476c13d73b16ccdd2c",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 342
    },
    {
@@ -841,7 +841,7 @@
     "sha256": "3339750ea2762f1e0bcafaf9c3eb18fed2834b25ac5b6e97225e5c0d7c475a42",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 309
    },
    {
@@ -851,7 +851,7 @@
     "sha256": "4f8cffff9339aff86ce57682beed68af9882c4ec245b66bd7462a781a95e4ec7",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 345
    },
    {
@@ -861,7 +861,7 @@
     "sha256": "e58b0ff0e305f7a264175fbbf7f0225bed611df56ed4b274e060de79e74c793a",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 438
    },
    {
@@ -871,7 +871,7 @@
     "sha256": "ee7530d6d5a095d902fe6c1d469bdce0e5407c0944f35634082e837b0ec60d88",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 414
    },
    {
@@ -881,7 +881,7 @@
     "sha256": "99dc6a52321229bee238099af43f785d3c78e75a302e440acbbf453780d90b32",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 209
    },
    {
@@ -891,7 +891,7 @@
     "sha256": "278f66e302007159cc8492775f8d57b0d66e40aefd19788a86e3545ac89879f5",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 246
    },
    {
@@ -901,7 +901,7 @@
     "sha256": "28c9174c3ad08c5eda0b3edac60aa09c7066cab6aba4431cd7a69ca58b3e5bc0",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 206
    },
    {
@@ -911,7 +911,7 @@
     "sha256": "b0267db3a25ccdb77f067b0cf91fb79d825d23d75dbbae43d150e6d48edf5a04",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 154
    },
    {
@@ -921,7 +921,7 @@
     "sha256": "ed8b1b6656385c61504045942dff6458b5707396123bda77ce589d57d044701d",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 206
    },
    {
@@ -931,7 +931,7 @@
     "sha256": "d85e350f24ccf94c06e1e6628a3649067b20c669a5a4e09fe2ff956a32cbda88",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 200
    }
   ],
@@ -943,7 +943,7 @@
     "sha256": "377695aae60ecd594076e18ccd9508666df13b42fcf842646acceef6912efd75",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 235
    },
    {
@@ -953,7 +953,7 @@
     "sha256": "68de4485ede0ba72cccdfa82df2909ab3e450ad1e5edca3b7db5359c5835c8d4",
     "width": 1024,
     "height": 1024,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 221
    },
    {
@@ -963,7 +963,7 @@
     "sha256": "ee82db6c3880a3c42fdd8bba1eac1fe718c5f765ba9097d8a05b7ff34e3b4a38",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 246
    },
    {
@@ -973,7 +973,7 @@
     "sha256": "beb3094d0f2accc0332ae203310a7c160c83cc5a0caa4d82b2759c80b5b6ab87",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 228
    },
    {
@@ -983,7 +983,7 @@
     "sha256": "195c41ce1a65b073b0b17bfd578f661c86f5702045b177d66e07cade9c3eba13",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 265
    },
    {
@@ -993,8 +993,240 @@
     "sha256": "eaf6f9e2a6498055ca77663b80db5753253fd3934494b7205cfdf7363546a380",
     "width": 1024,
     "height": 1376,
-    "role": "dev",
+    "role": "seen",
     "n_cells": 218
+   }
+  ],
+  "angelina-dev": [
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123123.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123123.labeled.jpg",
+    "sha256": "e631017d6981a35f1763c8dbdc9acd608851423691c5fa49380654dee12fee24",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 148
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123133.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123133.labeled.jpg",
+    "sha256": "9e3b6f82c43d4abf112fe30fdd74c1c9cf7aa53eae2784e5f4e9e263edca97fc",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 186
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123137.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123137.labeled.jpg",
+    "sha256": "6eaa91f6261ff0b8e1629cc531bcd0c56606b45ba49a2e7026054c5325f49567",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 215
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123156.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123156.labeled.jpg",
+    "sha256": "15210d43af4863697e72b78d098d25909e08c84bdd786da42409c7b1c258cd40",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 169
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123159.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123159.labeled.jpg",
+    "sha256": "257d797280808d0371f818f94b352bfb58beadd0880776da2201ed856e23542b",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 182
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123208.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123208.labeled.jpg",
+    "sha256": "81e6671a96b1a1b91365f8cffa48c8055880f3e02e080a7963fd9991cf3db02a",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 184
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123230.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123230.labeled.jpg",
+    "sha256": "2e7c7b93c97cae0b60e6416bbfed993d39657cf4d801e81d50f806c5bc6903b0",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 153
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123233.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123233.labeled.jpg",
+    "sha256": "8435373e18bcb79d9862d1364780e9f7e6de0f4404ce9a08df8acd54f059e866",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 127
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123241.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123241.labeled.jpg",
+    "sha256": "bf09ef6ce177f30afc372b97eac35c9c2ed2933eb4312036793f3827ff473450",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 160
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123244.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123244.labeled.jpg",
+    "sha256": "864d753a2574462dcd670c5f7dcd8fed54459d5e65fdc1c05d023f8470587cb8",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 174
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123252.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123252.labeled.jpg",
+    "sha256": "8a22dad99fb4c659175194ef4cda1d13a9bc1acf185d6ac2e437a63ff19acdd8",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 210
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123258.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123258.labeled.jpg",
+    "sha256": "cd873d96bcf08aa3ad84ace98e9e7471248aab8df1c34b5339ac0a4acdebb689",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 172
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123303.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123303.labeled.jpg",
+    "sha256": "8844738465da4a69f1f8e5f6e8f7b0a5f2b7319b5bf43b4aef6ad4950510385b",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 197
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123312.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123312.labeled.jpg",
+    "sha256": "dc3aa6d6acfe74dece1b550da52bbd09ce5a1382b0cd7e12e13d67fbba3f8cce",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 215
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123324.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123324.labeled.jpg",
+    "sha256": "7f845817b1d3031bb6c2d61f2b5a6825565416e6ff0ffaf6e094740910338d4b",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 168
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123331.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123331.labeled.jpg",
+    "sha256": "dbd3a19f465009b90eb930f265e2f09ffbfd0a7825f1fa49a36949c2e9f6f41e",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 175
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123426.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123426.labeled.jpg",
+    "sha256": "f96f6326dede9f17a29a2eb37a0dc463ea304fa1a7410b769e8a351ebd3b4800",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 162
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123443.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123443.labeled.jpg",
+    "sha256": "0a23e614c4725302ea7bfd55ad846b037de581487cd998f6c1465c58b73107f1",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 185
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123504.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123504.labeled.jpg",
+    "sha256": "ec8bc297282de7b6b8416db3df865e3a083a002a854218d78df6ed45748d5778",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 190
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123522.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123522.labeled.jpg",
+    "sha256": "a9453f2989a233de1f39dbfd54f42367798b4aac268eb429cc04415cd6f10f9e",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 199
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/books/telefon/IMG_20190715_123542.labeled.jpg",
+    "image": "angelina/books/telefon/IMG_20190715_123542.labeled.jpg",
+    "sha256": "e1c01341c6e64ab71dc7d05c5ca88a92936fd669573fa90e42f04586a51f1515",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 200
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/handwritten/ang_redmi/01.labeled.jpg",
+    "image": "angelina/handwritten/ang_redmi/01.labeled.jpg",
+    "sha256": "67bae0fe5b779314743db268023e0ad507b376fbcf67872cf1578e7e71dbab85",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 308
+   },
+   {
+    "set": "angelina-dev",
+    "id": "angelina-dev:angelina/handwritten/ang_redmi/02.labeled.jpg",
+    "image": "angelina/handwritten/ang_redmi/02.labeled.jpg",
+    "sha256": "32d0026d7e699839f8b2313e68d28dca2d83fd47f235584e926125917784643a",
+    "width": 1024,
+    "height": 1376,
+    "role": "dev",
+    "n_cells": 166
    }
   ],
   "dsbi-test": [
