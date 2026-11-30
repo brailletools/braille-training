@@ -41,6 +41,8 @@ def main():
     ap.add_argument('--name', default='train', help='run name under --project')
     ap.add_argument('--project', default=PROJECT,
                     help='output folder; the default is under /tmp, which does not survive reboots')
+    ap.add_argument('--seed', type=int, default=0,
+                    help='same seed for runs being compared; a resumed run keeps its own')
     ap.add_argument('--resume', action='store_true',
                     help='continue an interrupted run of this --project/--name from its last.pt')
     ap.add_argument('--fraction', type=float, default=1.0,
@@ -71,6 +73,7 @@ def main():
             device=device,
             project=str(run_dir.parent),
             name=run_dir.name,
+            seed=args.seed,
             exist_ok=True,   # so the weights are where --project/--name says, not name2, name3
             fraction=args.fraction,
             fliplr=0.0,   # see module docstring — do not flip braille cells

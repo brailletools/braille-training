@@ -13,12 +13,14 @@
 #           classifier. Scored on front-side truth, beside `narrow` and the July models
 #           rescored on that same truth. The other arms train and score on both sides.
 #
-# Two more arms are not part of the experiment and run only when asked for:
+# Three more arms are not part of the experiment and run only when asked for:
 #   study   the `front` recipe on the 2026-11-29 split (training/angelina_data.py): the
 #           authors' 49 'val' pages neither train nor validate, and new development pages
 #           choose the weights. Trains its own classifier. Run it with
 #             ARMS=study caffeinate -i bash experiments/retrain_box_shape.sh
 #           The older arms' development scores used the old split: do not compare them.
+#   study-seed1  `study` again with another random seed for both models (same data), to see
+#           how much results differ between runs.
 #   release the model to ship: the `front` recipe with --release, so detector and classifier
 #           also train on the test sets already looked at (training/data_policy.py). Score it
 #           on development sets only. Run it with
@@ -94,12 +96,14 @@ for S in $ARMS; do
     SIDES=both
     DATA_FLAGS=()       # for both data preparation scripts
     DET_DATA_FLAGS=()   # for the detector's only
+    SEED_FLAGS=()       # for both training scripts; empty means each script's own default
     case "$S" in
         wide)   SHAPE=wide;   PX=30; CLF=wide ;;
         narrow) SHAPE=narrow; PX=30; CLF=narrow ;;
         wide42) SHAPE=wide;   PX=42; CLF=wide ;;
         front)  SHAPE=narrow; PX=30; CLF=narrow; SIDES=front ;;
         study)  SHAPE=narrow; PX=30; CLF=study; SIDES=front ;;
+        study-seed1) SHAPE=narrow; PX=30; CLF=study-seed1; SIDES=front; SEED_FLAGS=(--seed 1) ;;
         release) SHAPE=narrow; PX=30; CLF=release; SIDES=front; DATA_FLAGS=(--release)
                  if [ -n "${NATURAL_EXCLUDE:-}" ]; then
                      DET_DATA_FLAGS=(--natural-exclude "$NATURAL_EXCLUDE")
@@ -114,7 +118,8 @@ for S in $ARMS; do
             ${DATA_FLAGS[@]+"${DATA_FLAGS[@]}"} ${DET_DATA_FLAGS[@]+"${DET_DATA_FLAGS[@]}"}
     step "$S.detector" "$S: train detector ($EPOCHS_DET epochs)" \
         $PY training/train_detector.py --data "$OUT/yolo-$S/dataset.yaml" --project "$OUT/detector" --name "$S" \
-            --epochs "$EPOCHS_DET" --resume --eval-split val ${DET_EXTRA[@]+"${DET_EXTRA[@]}"}
+            --epochs "$EPOCHS_DET" --resume --eval-split val ${SEED_FLAGS[@]+"${SEED_FLAGS[@]}"} \
+            ${DET_EXTRA[@]+"${DET_EXTRA[@]}"}
     if [ "$CLF" = "$S" ]; then
         [ -e "$OUT/done/$S.crops" ] || rm -rf "$OUT/crops-$S"
         step "$S.crops" "$S: classifier crops" \
@@ -122,7 +127,7 @@ for S in $ARMS; do
                 ${DATA_FLAGS[@]+"${DATA_FLAGS[@]}"}
         step "$S.classifier" "$S: train classifier (up to $EPOCHS_CLF epochs)" \
             $PY training/train_classifier.py --crop-dir "$OUT/crops-$S" --epochs "$EPOCHS_CLF" --skip-test \
-                ${CLF_EXTRA[@]+"${CLF_EXTRA[@]}"}
+                ${SEED_FLAGS[@]+"${SEED_FLAGS[@]}"} ${CLF_EXTRA[@]+"${CLF_EXTRA[@]}"}
     elif [ ! -e "$OUT/done/$CLF.classifier" ]; then
         echo "$S reuses the $CLF classifier, which is not trained yet: run the $CLF arm first" >&2; exit 2
     fi
@@ -155,6 +160,7 @@ if [ -e "$OUT/done/front.eval-dev" ]; then
     done
 fi
 
+compare study-seed1 study
 compare release front
 compare wide narrow
 compare wide42 narrow
