@@ -10,9 +10,10 @@ Usage:
   python experiments/compare_results.py A.json B.json [--names wide narrow]
 """
 import argparse
-import json
 import random
 from pathlib import Path
+
+from provenance import describe, load_recorded, rows_of
 
 METRICS = (('cellErrorRate', 'cell error rate (lower is better)'),
            ('cellAccuracyDetected', 'per-cell accuracy on detected cells'),
@@ -62,7 +63,11 @@ def main():
     ap.add_argument('b')
     ap.add_argument('--names', nargs=2, default=['A', 'B'])
     args = ap.parse_args()
-    rows = [json.loads(Path(p).read_text())['rows'] for p in (args.a, args.b)]
+    loaded = [load_recorded(p) for p in (args.a, args.b)]
+    for name, (data, record) in zip(args.names, loaded):
+        print(f'{name}: {Path(record["file"]).name} sha256 {record["sha256"][:12]}; '
+              f'{describe(data)}')
+    rows = [rows_of(data) for data, _ in loaded]
     print(report(rows[0], rows[1], args.names))
     print('\nFew pages (dsbi-val has 4) give wide or unreliable intervals.')
 

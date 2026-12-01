@@ -17,12 +17,13 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 import { detectScaleNormalized, detectTiled, TARGET_CELL_PX, TILE_SIZE } from '../../brailleocr/js/src/tiling.js';
 import { selectItems } from '../eval/metrics.js';
+import { packageVersion, provenance, readListed, readRecorded, shortPath } from '../eval/provenance.js';
 import { CellClassifier } from '../../brailleocr/js/src/classifier.js';
 import { CellDetector } from '../../brailleocr/js/src/detector.js';
 import { readPage } from '../../brailleocr/js/src/orientation.js';
@@ -50,7 +51,8 @@ if (!a.cells || !a.out || !Object.hasOwn(TILINGS, a.tiling) || !['ours', 'yolov8
 }
 
 const repos = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const manifest = JSON.parse(readFileSync(a.cells, 'utf8'));
+const manifestFile = readRecorded(a.cells);
+const manifest = JSON.parse(manifestFile.bytes.toString('utf8'));
 const targetCellPx = a['target-cell-px'] ? Number(a['target-cell-px']) : TARGET_CELL_PX;
 const { items: chosen, problem } = selectItems(manifest.items, {
 	sets: a.sets ? a.sets.split(',') : null,
@@ -65,25 +67,51 @@ if (problem) {
 const per = {};
 const items = a.limit ? chosen.filter((i) => (per[i.set] = (per[i.set] ?? 0) + 1) <= Number(a.limit)) : chosen;
 
+// Models are loaded from the bytes that were hashed.
 let modelPath;
+let modelFiles;
 let read;
 if (system === 'ours') {
 	modelPath = resolve(a.detector);
-	const detector = await CellDetector.load(modelPath);
-	const classifier = await CellClassifier.load(resolve(a.classifier));
+	const detectorFile = readRecorded(modelPath);
+	const classifierFile = readRecorded(resolve(a.classifier));
+	modelFiles = { detector: detectorFile.record, classifier: classifierFile.record };
+	const detector = await CellDetector.load(detectorFile.bytes);
+	const classifier = await CellClassifier.load(classifierFile.bytes);
 	read = async (image) => (await readPage(detector, classifier, image, { confThreshold: 0.15, targetCellPx })).cells;
 } else {
 	modelPath = resolve(a.model ?? join(repos, 'retrain/systems/yolov8m-braille/yolov8_braille.onnx'));
-	const classes = readFileSync(join(dirname(modelPath), 'classes.txt'), 'utf8').trim().split('\n');
+	const modelFile = readRecorded(modelPath);
+	const classesFile = readRecorded(join(dirname(modelPath), 'classes.txt'));
+	modelFiles = { detector: modelFile.record, classes: classesFile.record };
+	const classes = classesFile.bytes.toString('utf8').trim().split('\n');
 	const ort = createRequire(join(repos, 'brailleocr/js/package.json'))('onnxruntime-web');
-	const detector = new Yolo64Detector(ort, await ort.InferenceSession.create(modelPath), classes);
+	const detector = new Yolo64Detector(ort, await ort.InferenceSession.create(modelFile.bytes), classes);
 	read = (image) => TILINGS[a.tiling](detector, image, targetCellPx);
 }
+const record = provenance({
+	script: 'bench/run_system.mjs',
+	models: modelFiles,
+	inputs: { manifest: manifestFile.record },
+	options: {
+		system,
+		tiling: a.tiling,
+		sets: a.sets ? a.sets.split(',') : null,
+		role: a.role ?? null,
+		limit: a.limit ? Number(a.limit) : null,
+		final: Boolean(a.final),
+		confThreshold: 0.15,
+		targetCellPx: a.tiling === 'scaled' ? targetCellPx : null,
+		boxShapes: shapes,
+		saveCells: Boolean(a['save-cells'])
+	},
+	versions: { sharp: sharp.versions.sharp ?? packageVersion('sharp', import.meta.url), libvips: sharp.versions.vips }
+});
 
 const rows = [];
 for (const [k, item] of items.entries()) {
 	const path = join(item.root ? join(repos, item.root) : join(repos, manifest.data_root), item.image);
-	const { data, info } = await sharp(path).rotate().removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+	const { data, info } = await sharp(readListed(path, item)).rotate().removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
 	if (info.width !== item.width || info.height !== item.height) throw new Error(`${item.image}: size does not match the manifest`);
 	const image = { rgb: Float32Array.from(data), width: info.width, height: info.height };
 	const t0 = Date.now();
@@ -91,7 +119,7 @@ for (const [k, item] of items.entries()) {
 	const kept = a['save-cells'] ? { cells: cells.map(({ cx, cy, w, h, bits }) => ({ cx, cy, w, h, bits })) } : {};
 	rows.push({ ...scoreCells(item, cells, shapes), ...kept, seconds: (Date.now() - t0) / 1000 });
 	console.error(`${k + 1}/${items.length}`);
-	writeFileSync(a.out, JSON.stringify({ system, boxShapes: shapes, detectorPath: relative(repos, modelPath), tiling: a.tiling, targetCellPx: a.tiling === 'scaled' ? targetCellPx : null, rows }));
+	writeFileSync(a.out, JSON.stringify({ system, boxShapes: shapes, detectorPath: shortPath(modelPath), tiling: a.tiling, targetCellPx: a.tiling === 'scaled' ? targetCellPx : null, provenance: record, rows }));
 }
 for (const [set, s] of Object.entries(characterF1(rows))) {
 	console.log(`${set}: character IoU 0.5, ${s.images} images pooled: precision ${(100 * s.precision).toFixed(1)}%  recall ${(100 * s.recall).toFixed(1)}%  F1 ${(100 * s.f1).toFixed(1)}%`);

@@ -14,10 +14,12 @@
 // held-out sets only run with --final.
 //   node eval/run.mjs --summarize /tmp/eval-results.json
 //
+// The results file says how it was made, in `provenance` (see provenance.js).
+//
 // Units are stated in every line of the summary. Intervals resample pages.
 
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
@@ -27,6 +29,7 @@ import { invertImage, readPage } from '../../brailleocr/js/src/orientation.js';
 import { TARGET_CELL_PX } from '../../brailleocr/js/src/tiling.js';
 import { layoutCellsIntoLines, layoutToUnicodeBraille } from '../../brailleocr/js/src/lineLayout.js';
 import { bootstrapMean, editDistance, matchCells, selectItems, standardBoxes, unturnCell } from './metrics.js';
+import { packageVersion, provenance, readListed, readRecorded, shortPath } from './provenance.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -39,8 +42,8 @@ function args() {
 	return out;
 }
 
-async function loadRgb(path) {
-	const { data, info } = await sharp(path).rotate().removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
+async function loadRgb(source) {
+	const { data, info } = await sharp(source).rotate().removeAlpha().toColourspace('srgb').raw().toBuffer({ resolveWithObject: true });
 	return { rgb: Float32Array.from(data), width: info.width, height: info.height };
 }
 
@@ -140,23 +143,22 @@ function summarize(rows) {
 
 const a = args();
 if (a.summarize) {
-	console.log(summarize(JSON.parse(readFileSync(a.summarize, 'utf8')).rows));
+	// a bare list is what older versions of score_text.py wrote
+	const data = JSON.parse(readFileSync(a.summarize, 'utf8'));
+	console.log(summarize(Array.isArray(data) ? data : data.rows));
 	process.exit(0);
 }
 const repos = resolve(here, '..', '..');
 const pick = (explicit, name) => explicit ?? [join(repos, 'webeditor/static/models', name), join(repos, 'dataset/models', name)].find(existsSync);
 const detectorPath = pick(a.detector, 'cell_detector.onnx');
 const classifierPath = pick(a.classifier, 'cell_classifier.onnx');
-async function loadModels() {
-	if (!detectorPath || !classifierPath) throw new Error('no ONNX models found; pass --detector and --classifier');
-	return { detector: await CellDetector.load(detectorPath), classifier: await CellClassifier.load(classifierPath) };
-}
 if (!a.cells || !a.out) {
 	console.error('usage: node eval/run.mjs --cells FILE --out FILE [--sets a,b] [--limit N] [--rotation 0|90|180|270] [--light top|bottom]\n       node eval/run.mjs --summarize FILE');
 	process.exit(2);
 }
 
-const manifest = JSON.parse(readFileSync(a.cells, 'utf8'));
+const manifestFile = readRecorded(a.cells);
+const manifest = JSON.parse(manifestFile.bytes.toString('utf8'));
 const dataRoot = a.data ? resolve(a.data) : join(repos, manifest.data_root);
 const wanted = a.sets ? a.sets.split(',') : null;
 const rotationOpt = Number(a.rotation ?? 0); // the clockwise turn applied to every image
@@ -183,15 +185,41 @@ if (a.limit) {
 	items = items.filter((i) => (per[i.set] = (per[i.set] ?? 0) + 1) <= Number(a.limit));
 }
 
-const models = await loadModels();
+if (!detectorPath || !classifierPath) throw new Error('no ONNX models found; pass --detector and --classifier');
+// The models are loaded from the bytes that were hashed.
+const detectorFile = readRecorded(detectorPath);
+const classifierFile = readRecorded(classifierPath);
+const record = provenance({
+	script: 'eval/run.mjs',
+	models: { detector: detectorFile.record, classifier: classifierFile.record },
+	inputs: { manifest: manifestFile.record },
+	options: {
+		sets: wanted,
+		role: a.role ?? null,
+		limit: a.limit ? Number(a.limit) : null,
+		final: Boolean(a.final),
+		confThreshold: 0.15,
+		iouThreshold: a.iou ? Number(a.iou) : null,
+		rotation: rotationOpt,
+		light,
+		targetCellPx,
+		data: a.data ? shortPath(dataRoot) : null
+	},
+	versions: { sharp: sharp.versions.sharp ?? packageVersion('sharp', import.meta.url), libvips: sharp.versions.vips }
+});
+const models = {
+	detector: await CellDetector.load(detectorFile.bytes),
+	classifier: await CellClassifier.load(classifierFile.bytes)
+};
 const rows = [];
-// Model paths are recorded relative to the folder holding the repositories, so a results file
-// that gets committed doesn't carry anyone's home directory.
+// Paths are recorded without anything above the folder holding the repositories, so a results
+// file that gets committed doesn't carry anyone's home directory.
 function results() {
-	return JSON.stringify({ detectorPath: relative(repos, detectorPath), classifierPath: relative(repos, classifierPath), targetCellPx, rotation: rotationOpt, light, rows });
+	return JSON.stringify({ detectorPath: shortPath(detectorPath), classifierPath: shortPath(classifierPath), targetCellPx, rotation: rotationOpt, light, provenance: record, rows });
 }
 for (const [k, item] of items.entries()) {
-	const image = await loadRgb(join(item.root ? join(repos, item.root) : dataRoot, item.image));
+	const path = join(item.root ? join(repos, item.root) : dataRoot, item.image);
+	const image = await loadRgb(readListed(path, item));
 	if (image.width !== item.width || image.height !== item.height) throw new Error(`${item.image}: size ${image.width}x${image.height} does not match the manifest ${item.width}x${item.height}`);
 	rows.push(await scoreItem(item, image, models, rotationOpt, { targetCellPx, light, ...(a.iou ? { iouThreshold: Number(a.iou) } : {}) }));
 	if ((k + 1) % 10 === 0 || k + 1 === items.length) {

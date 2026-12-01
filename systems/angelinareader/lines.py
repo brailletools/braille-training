@@ -26,6 +26,9 @@ import sys
 import types
 from pathlib import Path
 
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'experiments'))
+from provenance import load_recorded, provenance  # noqa: E402
+
 CODE = Path(__file__).resolve().parent / 'code'
 GEOMETRY = 'geometry-only'
 
@@ -65,9 +68,12 @@ def main():
     ap.add_argument('cells', help='results of bench/run_system.mjs --save-cells')
     ap.add_argument('out')
     args = ap.parse_args()
-    data = json.loads(Path(args.cells).read_text())
+    data, source = load_recorded(args.cells)
     if any('cells' not in r for r in data['rows']):
         raise SystemExit('rows have no cells: rerun with --save-cells')
+    record = provenance('systems/angelinareader/lines.py',
+                        extra_repos={'AngelinaReader': CODE},
+                        source={**source, 'provenance': data.get('provenance')})
     postprocess = load()
     rows = []
     for r in data['rows']:
@@ -75,8 +81,8 @@ def main():
         row = {k: v for k, v in r.items() if k not in ('cells', 'cellErrorRate')}
         row['braille'] = braille_lines(r['cells'], postprocess)
         rows.append(row)
-    Path(args.out).write_text(json.dumps({**data, 'layout': 'angelinareader', 'rows': rows},
-                                         ensure_ascii=False))
+    out = {**data, 'layout': 'angelinareader', 'provenance': record, 'rows': rows}
+    Path(args.out).write_text(json.dumps(out, ensure_ascii=False))
     print(f'wrote {args.out}: {len(rows)} images')
 
 

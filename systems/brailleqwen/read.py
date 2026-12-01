@@ -12,9 +12,14 @@ as eval/run.mjs: held-out sets run only with --final.
 """
 
 import argparse
+import io
 import json
+import sys
 import time
 from pathlib import Path
+
+sys.path.append(str(Path(__file__).resolve().parents[2] / 'experiments'))
+from provenance import file_record, load_recorded, provenance, read_listed  # noqa: E402
 
 REPOS = Path(__file__).resolve().parents[3]
 PROMPT = 'Transcribe the Braille characters shown in this image.'      # from the model card
@@ -48,6 +53,14 @@ def row(item, predicted, seconds):
             'reference': item['text'], 'predicted_text': predicted, 'seconds': seconds}
 
 
+def model_files(model_dir):
+    """Name and hash of every file of the model folder (weights, configuration, tokenizer)."""
+    return {p.relative_to(model_dir).as_posix(): file_record(p)['sha256']
+            for p in sorted(model_dir.rglob('*'))
+            if p.is_file()
+            and not any(part.startswith('.') for part in p.relative_to(model_dir).parts)}
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -61,7 +74,7 @@ def main():
     ap.add_argument('--device', choices=['mps', 'cuda', 'cpu'])
     args = ap.parse_args()
 
-    manifest = json.loads(Path(args.cells).read_text())
+    manifest, manifest_record = load_recorded(args.cells)
     items = select(manifest['items'], args.role, args.sets, args.final, args.limit)
 
     import torch
@@ -71,6 +84,13 @@ def main():
     device = args.device or ('cuda' if torch.cuda.is_available()
                              else 'mps' if torch.backends.mps.is_available() else 'cpu')
     model_dir = Path(args.model)
+    model_dir_record = {'files': model_files(model_dir)}
+    record = provenance(
+        'systems/brailleqwen/read.py', models={'brailleqwen': model_dir_record},
+        inputs={'manifest': manifest_record},
+        options={'role': args.role, 'sets': args.sets, 'limit': args.limit, 'final': args.final,
+                 'device': device, 'prompt': PROMPT, 'maxNewTokens': MAX_NEW_TOKENS},
+        packages=('torch', 'torchvision', 'transformers', 'pillow'))
     processor = AutoProcessor.from_pretrained(model_dir, local_files_only=True)
     model = AutoModelForImageTextToText.from_pretrained(
         model_dir, local_files_only=True, dtype=torch.bfloat16).to(device).eval()
@@ -79,10 +99,12 @@ def main():
 
     revision = model_dir / 'revision.txt'
     out = {'system': 'brailleqwen-2b', 'device': device,
-           'revision': revision.read_text().strip() if revision.exists() else None, 'rows': []}
+           'revision': revision.read_text().strip() if revision.exists() else None,
+           'provenance': record, 'rows': []}
     for k, item in enumerate(items, 1):
         path = REPOS / item.get('root', manifest['data_root']) / item['image']
-        image = ImageOps.exif_transpose(Image.open(path)).convert('RGB')
+        data = io.BytesIO(read_listed(path, item))
+        image = ImageOps.exif_transpose(Image.open(data)).convert('RGB')
         start = time.time()
         inputs = processor(text=[prompt], images=[[image]], return_tensors='pt').to(device)
         with torch.no_grad():
