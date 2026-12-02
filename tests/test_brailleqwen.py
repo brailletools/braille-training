@@ -37,3 +37,11 @@ def test_text_predictions_are_scored_without_translation():
     scored = score_text.score(rows, lou=None)
     assert [r['exact'] for r in scored] == [True, False]
     assert scored[0]['chars'] == 0
+
+
+def test_every_model_file_is_hashed_and_hidden_ones_are_not(tmp_path):
+    (tmp_path / '.cache').mkdir()
+    (tmp_path / '.cache' / 'x').write_text('x')
+    (tmp_path / 'model.safetensors').write_text('hello')
+    assert read.model_files(tmp_path) == {
+        'model.safetensors': '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'}

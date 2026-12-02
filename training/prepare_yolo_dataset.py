@@ -39,6 +39,7 @@ Output:
 """
 
 import argparse
+import json
 import random
 import statistics
 from pathlib import Path
@@ -52,6 +53,7 @@ import angelina_data
 import braille_natural_data
 import data_policy
 import dsbi_data
+import folder_balance
 from dot_pattern_utils import (BOX_SHAPES, DEFAULT_BOX_SHAPE, MIN_NATIVE_TILE, TARGET_CELL_PX,
                                TILE_SIZE, canonical_boxes,
                                make_tile_boxes, unique_stem)
@@ -198,7 +200,7 @@ def write_label_file(cells, out_path, single_class):
     out_path.write_text('\n'.join(lines) + '\n')
 
 
-def gather(single_class, dsbi_sides, release=False, natural_exclude=None):
+def gather(single_class, dsbi_sides, release=False, natural_exclude=None, refit=False):
     """[(tag, root, cells-loader, [(image, annotation, split), ...])] for each source used,
     with the splits a study or release model gives them (data_policy.py)."""
     excluded = data_policy.read_exclusions(natural_exclude) if natural_exclude else None
@@ -210,7 +212,8 @@ def gather(single_class, dsbi_sides, release=False, natural_exclude=None):
         entries = collect_images(dsbi_sides) if tag == 'dsbi' else collect_images()
         if tag == 'braille_natural':
             data_policy.check_exclusions(excluded, [img for img, _, s in entries if s == 'test'])
-        assigned = [(img, ann, data_policy.assign_split(tag, img, split, release, excluded))
+        assigned = [(img, ann,
+                     data_policy.assign_split(tag, img, split, release, excluded, refit))
                     for img, ann, split in entries]
         out.append((tag, root, load_cells, [e for e in assigned if e[2] is not None]))
     return out
@@ -243,6 +246,12 @@ def main():
     ap.add_argument('--natural-exclude', default=None,
                     help='with --release: reviewed list of braille_natural test files to leave '
                          'out; the rest are trained on. Without it, none of that set is added')
+    ap.add_argument('--refit', action='store_true',
+                    help="also train on Angelina's development pages (all of the authors' "
+                         'train lists), for a model trained on a fixed schedule')
+    ap.add_argument('--folder-weights', action='store_true',
+                    help='write sample_weights.json for folder-balanced training '
+                         '(folder_balance.py)')
     args = ap.parse_args()
     if args.natural_exclude and not (args.release and args.single_class):
         ap.error('--natural-exclude needs --release and --single-class')
@@ -259,11 +268,14 @@ def main():
     counts = {'train': 0, 'val': 0, 'test': 0}
     rng = random.Random(SEED)
     background = 0
-    sources = gather(args.single_class, args.dsbi_sides, args.release, args.natural_exclude)
+    sources = gather(args.single_class, args.dsbi_sides, args.release, args.natural_exclude,
+                     args.refit)
+    train_folders = {}      # training image name -> folder it is balanced by
     negatives = [] if args.no_negatives else angelina_data.collect_negatives()
     # before any tile is written: no held-out image anywhere, no development image in training
     data_policy.check_training_files(
-        [(img, split) for *_, entries in sources for img, _, split in entries] + negatives)
+        [(img, split) for *_, entries in sources for img, _, split in entries] + negatives,
+        refit=args.refit)
 
     for tag, root, load_cells, entries in sources:
         print(f"Processing {len(entries)} {tag} images …")
@@ -281,6 +293,8 @@ def main():
                 write_label_file(tile_cells, out_dir / 'labels' / split / f'{stem}.txt',
                                   args.single_class)
                 counts[split] += 1
+                if split == 'train':
+                    train_folders[f'{stem}.jpg'] = folder_balance.folder_of(tag, img_path)
 
     if negatives:
         print(f"Processing {len(negatives)} not_braille images as background …")
@@ -293,6 +307,13 @@ def main():
                 write_label_file([], out_dir / 'labels' / split / f'{stem}.txt', args.single_class)
                 counts[split] += 1
                 background += 1
+                if split == 'train':
+                    train_folders[f'{stem}.jpg'] = None
+
+    if args.folder_weights:
+        w = folder_balance.weights(list(train_folders.values()))
+        (out_dir / folder_balance.WEIGHTS_FILE).write_text(
+            json.dumps(dict(zip(train_folders, w))))
 
     names = {0: 'cell'} if args.single_class else {i: format(i, '06b')[::-1] for i in range(N_CLASSES)}
     dataset_yaml = {

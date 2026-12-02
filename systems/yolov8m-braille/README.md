@@ -6,7 +6,7 @@
 | Weights | `code/weights/yolov8_braille.pt`, the same file as `yolov8m.pt` in `snoop2head/yolov8m-braille` on Hugging Face (MIT) |
 | Model | YOLOv8m, 64 classes: each detection is a cell with its six dots. Saved 2023-03-06 |
 | Their reading method | whole image at 640 px, confidence 0.15, ultralytics default suppression (per class, IoU 0.7), at most 300 cells |
-| Training data | Angelina, DSBI, `braille_natural` and a Kaggle character set, from their README. **Which splits they used is not established**: treat scores on Angelina, DSBI and `braille_natural` as possibly on training images |
+| Training data | Angelina, DSBI, `braille_natural` and a Kaggle character set (DotNeuralNet README, repository structure). The Hugging Face model card is empty. Training settings stored in the checkpoint: base `yolov8m.pt`, 1200 epochs, batch 16, `imgsz` 640, dataset path `/root/connect_the_dots/YOLODataset/dataset.yaml` (private). **Which of these datasets trained the detector, and which splits, are not established**: treat scores on Angelina, DSBI and `braille_natural` as possibly on training images. Details: `retrain/15c2/ablation/p3c/provenance.md` |
 
 ## Run
 

@@ -45,6 +45,14 @@ node eval/run.mjs --cells /tmp/eval-cells.json --out /tmp/eval-results.json --ro
 node eval/run.mjs --summarize /tmp/eval-results.json      # the table again, without rerunning
 ```
 
+Results files record how they were made, in `provenance`: the commits of this repository and
+of `brailleocr`, whether either tree was changed (with a hash of the uncommitted changes to
+code), SHA-256 of the model files and the manifest, the options, library versions and the date.
+A file made from another (`score_text.py`, another layout) keeps the earlier block in
+`provenance.source`; it is `null` for older files, which recorded none. To publish a file, use
+`experiments/publish_results.py`, which keeps the block. A run stops if an image's content does
+not match the SHA-256 in the manifest.
+
 **Choosing anything** (a threshold, a model, a box shape): use `--role dev` and nothing else.
 Held-out sets run only with `--final`. Every figure states its unit (cell, dot, page) and
 intervals resample pages.

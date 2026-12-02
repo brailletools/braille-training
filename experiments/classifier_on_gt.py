@@ -28,6 +28,7 @@ Usage:
 """
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -39,6 +40,7 @@ import reader                                        # noqa: E402
 from dot_pattern_utils import BOX_SHAPES, DEFAULT_BOX_SHAPE, canonical_boxes  # noqa: E402
 from dsbi_data import collect_images, load_txt       # noqa: E402
 from model_fetch import resolve_classifier_path      # noqa: E402
+from provenance import file_record, provenance       # noqa: E402
 
 PAD = 0.10   # matches reader.CLASSIFIER_CROP_PAD and extract_crops.py
 
@@ -78,7 +80,18 @@ def main():
 
     clf_path = args.classifier or resolve_classifier_path()
     print(f'  classifier: {clf_path}')
+    # one hash over the names and hashes of every image and label file read
+    listed = [file_record(p) for entry in entries for p in entry]
+    data_hash = hashlib.sha256(
+        ''.join(f'{r["file"]} {r["sha256"]}\n' for r in listed).encode()).hexdigest()
+    record = provenance(
+        'experiments/classifier_on_gt.py',
+        models={'classifier': file_record(clf_path)},
+        inputs={'dsbiTest': {'files': len(listed), 'sha256': data_hash}},
+        options={'limit': args.limit, 'boxShape': args.box_shape, 'batch': args.batch},
+        packages=('torch', 'torchvision', 'pillow', 'numpy'))
     clf, dev, tf = reader.load_cell_classifier(clf_path)
+    record['options']['device'] = str(dev)
     tot = {k: 0 for k in ('cells', 'cell_ok', 'dots', 'dot_ok',
                           'recto', 'recto_ok', 'verso', 'verso_ok', 'off_by_one')}
     per_page = []
@@ -144,7 +157,7 @@ def main():
 
     if args.json:
         Path(args.json).write_text(json.dumps(
-            {'totals': tot, 'per_page': per_page}, indent=2))
+            {'provenance': record, 'totals': tot, 'per_page': per_page}, indent=2))
         print(f'\nWrote {args.json}')
 
 

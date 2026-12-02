@@ -17,11 +17,14 @@ import argparse
 import csv
 import random
 from pathlib import Path
+import numpy as np
 import torch
 import torch.nn as nn
-from torch.utils.data import Dataset, DataLoader
+from torch.utils.data import Dataset, DataLoader, WeightedRandomSampler
 from torchvision import models, transforms
 from PIL import Image
+
+from phone_aug import PhoneAugPil
 
 # Crop directory is overridable so several training sets (e.g. a DSBI-only
 # ablation and the full angelina+dsbi set) can exist side by side without one
@@ -36,6 +39,14 @@ _ap.add_argument('--workers', type=int, default=None,
                  help='data-loading processes (default: 0 on Apple GPUs, else 4)')
 _ap.add_argument('--skip-test', action='store_true',
                  help='do not score the test crops (they are not development data, AUDIT section I)')
+_ap.add_argument('--phone-aug', type=float, default=0.0,
+                 help='share of training crops given low-contrast phone augmentation '
+                      '(phone_aug.py)')
+_ap.add_argument('--folder-weights', action='store_true',
+                 help="draw training crops by the manifest's weight column (folder_balance.py)")
+_ap.add_argument('--fixed-schedule', action='store_true',
+                 help='cosine learning rate over --epochs, no early stopping, keep the final '
+                      'epoch; validation scores are logged and choose nothing')
 _args, _ = _ap.parse_known_args()
 
 CROP_DIR   = Path(_args.crop_dir)
@@ -45,6 +56,7 @@ CROP_SIZE  = 64
 BATCH      = 128
 EPOCHS     = _args.epochs
 LR         = 1e-3
+FINAL_LR   = 1e-5     # --fixed-schedule: the last epoch's learning rate
 LR_PATIENCE = 5     # reduce LR after N epochs without val improvement
 EARLY_STOP  = 10    # stop after N epochs without val improvement
 
@@ -97,6 +109,7 @@ NORM = transforms.Normalize(mean=[0.485, 0.456, 0.406],
 
 train_tf = transforms.Compose([
     transforms.Resize((CROP_SIZE, CROP_SIZE)),
+    *([PhoneAugPil(_args.phone_aug)] if _args.phone_aug else []),
     transforms.ColorJitter(brightness=0.3, contrast=0.3),
     transforms.RandomRotation(5),
     transforms.RandomAffine(degrees=0, translate=(0.05, 0.05)),
@@ -115,13 +128,8 @@ def augment_with_hflip(rows):
     """Double the dataset by adding horizontally-flipped crops with corrected labels."""
     extra = []
     for r in rows:
-        flipped = {
-            'split':     r['split'],
-            'path':      r['path'],       # PIL will flip on-the-fly
-            'bits6':     hflip_bits6(r['bits6']),
-            'label_int': r['label_int'],
-            '_hflip':    True,
-        }
+        # same path: PIL will flip on-the-fly
+        flipped = {**r, 'bits6': hflip_bits6(r['bits6']), '_hflip': True}
         extra.append(flipped)
     return rows + extra
 
@@ -191,6 +199,7 @@ def evaluate(model, loader):
 def main():
     random.seed(_args.seed)
     torch.manual_seed(_args.seed)
+    np.random.seed(_args.seed)      # used by the phone augmentation
     # Load data
     train_rows = augment_with_hflip(load_manifest('train'))
     val_rows   = load_manifest('val')
@@ -204,15 +213,24 @@ def main():
 
     # num_workers=0 avoids macOS shared-memory timeout with MPS
     nw = _args.workers if _args.workers is not None else (0 if str(device) == 'mps' else 4)
-    train_dl = DataLoader(train_ds, batch_size=BATCH, shuffle=True,  num_workers=nw, pin_memory=False)
+    sampler = None
+    if _args.folder_weights:
+        sampler = WeightedRandomSampler([float(r['weight']) for r in train_rows],
+                                        len(train_rows), replacement=True)
+    train_dl = DataLoader(train_ds, batch_size=BATCH, shuffle=sampler is None, sampler=sampler,
+                          num_workers=nw, pin_memory=False)
     val_dl   = DataLoader(val_ds,   batch_size=BATCH, shuffle=False, num_workers=0,  pin_memory=False)
     test_dl  = DataLoader(test_ds,  batch_size=BATCH, shuffle=False, num_workers=0,  pin_memory=False)
 
     model   = build_model().to(device)
     loss_fn = nn.BCEWithLogitsLoss()
     optim   = torch.optim.Adam(model.parameters(), lr=LR)
-    sched   = torch.optim.lr_scheduler.ReduceLROnPlateau(
-                  optim, mode='min', factor=0.5, patience=LR_PATIENCE)
+    if _args.fixed_schedule:
+        sched = torch.optim.lr_scheduler.CosineAnnealingLR(
+            optim, T_max=max(1, EPOCHS - 1), eta_min=FINAL_LR)
+    else:
+        sched = torch.optim.lr_scheduler.ReduceLROnPlateau(
+            optim, mode='min', factor=0.5, patience=LR_PATIENCE)
 
     best_val_loss = float('inf')
     no_improve    = 0
@@ -235,10 +253,16 @@ def main():
 
         val_m  = evaluate(model, val_dl)
         cur_lr = optim.param_groups[0]['lr']
-        sched.step(val_m['loss'])
+        if _args.fixed_schedule:
+            sched.step()
+        else:
+            sched.step(val_m['loss'])
 
         improved = val_m['loss'] < best_val_loss
-        if improved:
+        if _args.fixed_schedule:
+            torch.save(model.state_dict(), MODEL_OUT)    # the latest epoch, whatever val says
+            flag = ''
+        elif improved:
             best_val_loss = val_m['loss']
             no_improve    = 0
             torch.save(model.state_dict(), MODEL_OUT)
@@ -256,7 +280,7 @@ def main():
             'val_cell_acc': val_m['cell_acc'], 'lr': cur_lr,
         })
 
-        if no_improve >= EARLY_STOP:
+        if not _args.fixed_schedule and no_improve >= EARLY_STOP:
             print(f"\nEarly stop at epoch {epoch} (no improvement for {EARLY_STOP} epochs)")
             break
 

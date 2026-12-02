@@ -21,6 +21,9 @@ from pathlib import Path
 import torch
 from ultralytics import YOLO
 
+import folder_balance
+import phone_aug
+
 DATASET_YAML = '/tmp/braille-yolo-dataset/dataset.yaml'
 PROJECT      = '/tmp/braille-yolo-detector'
 
@@ -50,7 +53,18 @@ def main():
     ap.add_argument('--eval-split', default='val', choices=['val', 'test'],
                     help="split scored after training. 'val' is development data; 'test' holds "
                          'sets that must not influence any choice (AUDIT section I)')
+    ap.add_argument('--phone-aug', type=float, default=0.0,
+                    help='share of training images given low-contrast phone augmentation '
+                         '(phone_aug.py); pass it again when resuming')
+    ap.add_argument('--folder-weights', action='store_true',
+                    help='draw training images by the weights beside --data (folder_balance.py); '
+                         'pass it again when resuming')
     args = ap.parse_args()
+    if args.folder_weights:
+        folder_balance.balance_detector_training(
+            Path(args.data).parent / folder_balance.WEIGHTS_FILE)
+    if args.phone_aug:
+        phone_aug.add_to_detector_training(args.phone_aug)
 
     run_dir = Path(args.project).resolve() / args.name
     last = run_dir / 'weights' / 'last.pt'
@@ -85,7 +99,7 @@ def main():
     metrics = model.val(data=args.data, split=args.eval_split, device=device,
                         project=str(run_dir.parent), name=f'{run_dir.name}-eval', exist_ok=True)
     print(f"\n{args.eval_split} split: mAP50={metrics.box.map50:.4f}  mAP50-95={metrics.box.map:.4f}")
-    print(f"best weights: {run_dir / 'weights' / 'best.pt'}")
+    print(f"weights: {run_dir / 'weights'} (best.pt: chosen on val; last.pt: final epoch)")
 
 
 if __name__ == '__main__':
