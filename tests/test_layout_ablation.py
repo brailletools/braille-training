@@ -76,3 +76,27 @@ def test_dsbi_rows_follow_load_txt(tmp_path):
                    '3 1 0 0 0 0 0 0\n9 9 1 1 1 1 1 1\n1 2 1\n')
     rows, pitch = la.dsbi_rows(txt)
     assert rows == [(1, 1), (2, 2)] and pitch == 30.0
+
+
+def test_heatmap_matrix_orders_by_the_given_values():
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'experiments'))
+    import layout_heatmap as hm
+    img = lambda i, c, n: {'id': i, 'cer': c, 'cerNoSpaces': n}  # noqa: E731
+    per = {name: [img('a', 0.1, 0.0), img('b', 0.2, None), img('c', 0.3, 0.1)]
+           for name, _ in hm.LAYOUTS}
+    per['ours'] = per['ours'][:2]                         # 'c' is missing for one layout
+    ids, rows = hm.matrix(per, {'a': 0.1, 'b': 0.01, 'c': 0})
+    assert ids == ['b', 'a'] and len(rows) == 6
+    assert rows[0][1] == [0.2, 0.1] and rows[3][1][0] != rows[3][1][0]   # NaN for no labels
+
+
+def test_count_colors_quantises_to_four_bits():
+    import io
+
+    from PIL import Image
+    import layout_heatmap as hm
+    im = Image.new('RGB', (4, 1))
+    im.putdata([(0, 0, 0), (1, 1, 1), (16, 0, 0), (255, 255, 255)])   # first two share a bin
+    buf = io.BytesIO()
+    im.save(buf, 'PNG')
+    assert hm.count_colors(buf.getvalue()) == 3
