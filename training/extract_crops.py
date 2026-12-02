@@ -38,6 +38,7 @@ import PIL.ImageOps
 import angelina_data
 import data_policy
 import dsbi_data
+import folder_balance
 from dot_pattern_utils import BOX_SHAPES, DEFAULT_BOX_SHAPE, bits6_to_label, canonical_boxes, unique_stem
 
 OUT_DIR   = Path('/tmp/braille-crops')
@@ -98,6 +99,12 @@ def main():
     ap.add_argument('--release', action='store_true',
                     help='the model to ship: also train on test sets already looked at '
                          '(data_policy.py). Its scores on those sets are never reported')
+    ap.add_argument('--refit', action='store_true',
+                    help="also train on Angelina's development pages (all of the authors' "
+                         'train lists), for a model trained on a fixed schedule')
+    ap.add_argument('--folder-weights', action='store_true',
+                    help='add a weight column to the manifest for folder-balanced training '
+                         '(folder_balance.py)')
     args = ap.parse_args()
     box_shape = None if args.box_shape == 'none' else args.box_shape
 
@@ -114,12 +121,14 @@ def main():
     if not entries:
         raise SystemExit('No sources available.')
 
-    entries = [(img, ann, data_policy.assign_split(source, img, split, args.release), source, side)
+    entries = [(img, ann, data_policy.assign_split(source, img, split, args.release,
+                                                   refit=args.refit), source, side)
                for img, ann, split, source, side in entries]
     # before any crop is written: no held-out image anywhere, no development image in training
-    data_policy.check_training_files([(e[0], e[2]) for e in entries])
+    data_policy.check_training_files([(e[0], e[2]) for e in entries], refit=args.refit)
 
     rows = []
+    folders = []        # per row, the folder it is balanced by
     counts = {}
     for img_path, ann_path, split, source, side in entries:
         with PIL.Image.open(img_path) as img:
@@ -143,11 +152,19 @@ def main():
                 # the CWD happened to be the crop dir.
                 rows.append([split, str(out_dir / split / name), bits6,
                              cell.get('label', bits6_to_label(bits6)), source, side])
+                folders.append(folder_balance.folder_of(source, img_path))
                 counts[(source, side, split)] = counts.get((source, side, split), 0) + 1
+
+    header = ['split', 'path', 'bits6', 'label_int', 'source', 'side']
+    if args.folder_weights:
+        train = [i for i, row in enumerate(rows) if row[0] == 'train']
+        w = dict(zip(train, folder_balance.weights([folders[i] for i in train])))
+        rows = [row + [w.get(i, 1.0)] for i, row in enumerate(rows)]
+        header.append('weight')
 
     with open(out_dir / 'manifest.csv', 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['split', 'path', 'bits6', 'label_int', 'source', 'side'])
+        w.writerow(header)
         w.writerows(rows)
 
     print(f'\n{len(rows)} crops → {out_dir}')

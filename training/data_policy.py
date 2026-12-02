@@ -7,8 +7,11 @@ Which images may train a model (AUDIT section I). Two kinds of model are trained
            already been looked at (RELEASE_SETS). Its scores on those sets mean nothing and
            are never reported.
 
+A refit (--refit) of a study model also trains on Angelina's development pages, once nothing
+is left to choose on them.
+
 Neither kind may train on a held-out set, or on the development pages used to choose between
-models. Both are recognized by file content, using the hashes in eval/splits.json, so a
+models (a refit excepted, for Angelina's). Both are recognized by file content, using the hashes in eval/splits.json, so a
 renamed or copied file is still caught. A resized or re-encoded copy, or a second photograph
 of the same page, is NOT caught.
 """
@@ -32,9 +35,11 @@ def read_exclusions(path):
     return {line for line in lines if line and not line.startswith('#')}
 
 
-def assign_split(source, image, split, release=False, natural_exclude=None):
+def assign_split(source, image, split, release=False, natural_exclude=None, refit=False):
     """The split an image is used in: its own, or 'train' for a release model's added sets.
     Returns None for an image to leave out altogether (excluded from braille_natural test)."""
+    if refit and (source, split) == ('angelina', 'val'):
+        return 'train'
     if not release:
         return split
     if (source, split) in RELEASE_SETS:
@@ -57,7 +62,7 @@ def _hashes(splits_path, role):
             for members in sets.values() for item in members if item['role'] == role}
 
 
-def check_training_files(files, splits_path=SPLITS):
+def check_training_files(files, splits_path=SPLITS, refit=False):
     """`files` is [(path, split), ...]. Raises if a held-out image appears in any split, or a
     development image appears in 'train'. Also raises if the split list names no held-out or
     no development image, since the check would then pass without checking anything."""
@@ -70,7 +75,8 @@ def check_training_files(files, splits_path=SPLITS):
         digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
         if digest in held_out:
             problems.append(f'{path} ({split}) is held out: {held_out[digest]}')
-        elif split == 'train' and digest in dev:
+        elif split == 'train' and digest in dev \
+                and not (refit and dev[digest].startswith('angelina-dev:')):
             problems.append(f'{path} (train) is a development image: {dev[digest]}')
     if problems:
         raise ValueError(f'{len(problems)} image(s) may not be used this way:\n  '

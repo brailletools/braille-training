@@ -18,7 +18,8 @@ from provenance import describe, load_recorded, rows_of
 METRICS = (('cellErrorRate', 'cell error rate (lower is better)'),
            ('cellAccuracyDetected', 'per-cell accuracy on detected cells'),
            ('recall', 'detection recall'),
-           ('precision', 'detection precision'))
+           ('precision', 'detection precision'),
+           ('exact', 'exact match (text sets, from score_text.py)'))
 
 
 def paired(a_rows, b_rows, key):
@@ -29,7 +30,8 @@ def paired(a_rows, b_rows, key):
         other = b_by_id.get(r['id'])
         if other is None or r.get(key) is None or other.get(key) is None:
             continue
-        out.setdefault(r['set'], []).append((r[key], other[key]))
+        name = f"{r['set']} grade {r['grade']}" if r.get('grade') else r['set']
+        out.setdefault(name, []).append((r[key], other[key]))
     return out
 
 

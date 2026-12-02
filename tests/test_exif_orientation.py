@@ -47,7 +47,7 @@ def test_detector_tiles_and_labels_are_in_the_upright_frame(tmp_path, monkeypatc
     xml = voc_xml(tmp_path / 'photo.xml', UPRIGHT[::-1])      # <size> as stored, like img_42
     monkeypatch.setattr(pyd, 'gather', lambda *a: [
         ('braille_natural', tmp_path, pyd._braille_natural_cells, [(jpg, xml, 'train')])])
-    monkeypatch.setattr(data_policy, 'check_training_files', lambda files: None)
+    monkeypatch.setattr(data_policy, 'check_training_files', lambda files, **_: None)
     out = tmp_path / 'out'
     monkeypatch.setattr(sys, 'argv', ['prepare', '--single-class', '--no-negatives',
                                       '--box-shape', 'none', '--out', str(out)])
@@ -70,7 +70,7 @@ def test_classifier_crops_are_cut_from_the_upright_image(tmp_path, monkeypatch):
     monkeypatch.setattr(angelina_data, 'ANGELINA', tmp_path)
     monkeypatch.setattr(extract_crops, 'angelina_entries',
                         lambda: [(jpg, csv_path, 'train', 'angelina', 'recto')])
-    monkeypatch.setattr(data_policy, 'check_training_files', lambda files: None)
+    monkeypatch.setattr(data_policy, 'check_training_files', lambda files, **_: None)
     out = tmp_path / 'crops'
     monkeypatch.setattr(sys, 'argv', ['extract', '--sources', 'angelina', '--box-shape', 'none',
                                       '--out', str(out)])
