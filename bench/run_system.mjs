@@ -1,15 +1,17 @@
 #!/usr/bin/env node
 // Runs a reader on the evaluation manifest, with a choice of tiling.
 //
-//   --system yolov8m-braille (default) or ours. 'ours' reads with --tiling scaled only, as the
-//   web editor does, and needs --detector and --classifier.
+//   --system yolov8m-braille (default) or ours. 'ours' needs --detector and --classifier and
+//   reads with any --tiling; scaled is what the web editor does.
+//   --max-det N  most detections one detector call may return (the default of each detector:
+//   300 for yolov8m-braille, as it ships, and 2000 for ours).
 //   --save-cells keeps each image's cells in the results, for another layout to arrange
 //   (systems/angelinareader/lines.py).
 //   --pred-shape and --truth-shape (wide|narrow) redraw the system's boxes in the labels'
 //   convention for the IoU 0.5 score; make the manifest with the same --box-shape.
 //
 //   node bench/run_system.mjs --cells CELLS.json --out OUT.json --tiling whole|tiles|scaled
-//        [--role dev|seen] [--sets a,b] [--limit N] [--target-cell-px N] [--model PATH] [--final]
+//        [--role dev|seen] [--sets a,b] [--limit N] [--max-det N] [--target-cell-px N | --frozen-target-cell-px N] [--model PATH] [--final]
 //
 // Same test discipline as eval/run.mjs: held-out sets only with --final, and a changed
 // --target-cell-px only on development sets. The output has the same rows as eval/run.mjs, so
@@ -26,14 +28,15 @@ import { selectItems } from '../eval/metrics.js';
 import { packageVersion, provenance, readListed, readRecorded, shortPath } from '../eval/provenance.js';
 import { CellClassifier } from '../../brailleocr/js/src/classifier.js';
 import { CellDetector } from '../../brailleocr/js/src/detector.js';
-import { readPage } from '../../brailleocr/js/src/orientation.js';
 import { BOX_SHAPES, characterF1, scoreCells } from './score.js';
 import { Yolo64Detector } from './yolo64.js';
 
+// the options each reading passes to the detector; --max-det is added below
+const detectOpts = { confThreshold: 0.15 };
 const TILINGS = {
-	whole: (d, im) => d.detect(im.rgb, im.width, im.height, { confThreshold: 0.15 }),
-	tiles: (d, im) => detectTiled(d, im.rgb, im.width, im.height, TILE_SIZE, { confThreshold: 0.15 }),
-	scaled: (d, im, targetCellPx) => detectScaleNormalized(d, im.rgb, im.width, im.height, { confThreshold: 0.15, targetCellPx })
+	whole: (d, im) => d.detect(im.rgb, im.width, im.height, detectOpts),
+	tiles: (d, im) => detectTiled(d, im.rgb, im.width, im.height, TILE_SIZE, detectOpts),
+	scaled: (d, im, targetCellPx) => detectScaleNormalized(d, im.rgb, im.width, im.height, { ...detectOpts, targetCellPx })
 };
 
 const argv = process.argv.slice(2);
@@ -42,9 +45,10 @@ for (let i = 0; i < argv.length; i++) {
 	if (argv[i].startsWith('--')) a[argv[i].slice(2)] = argv[i + 1]?.startsWith('--') || argv[i + 1] === undefined ? true : argv[++i];
 }
 const system = a.system ?? 'yolov8m-braille';
+if (a['max-det']) detectOpts.maxDet = Number(a['max-det']);
 const shapes = { from: a['pred-shape'], to: a['truth-shape'] };
 const badShape = Boolean(shapes.from) !== Boolean(shapes.to) || [shapes.from, shapes.to].some((s) => s && !Object.hasOwn(BOX_SHAPES, s));
-const badOurs = system === 'ours' && (a.tiling !== 'scaled' || !a.detector || !a.classifier);
+const badOurs = system === 'ours' && (!a.detector || !a.classifier);
 if (!a.cells || !a.out || !Object.hasOwn(TILINGS, a.tiling) || !['ours', 'yolov8m-braille'].includes(system) || badShape || badOurs) {
 	console.error('usage: node bench/run_system.mjs --cells FILE --out FILE --tiling whole|tiles|scaled [--role dev] [--limit N]');
 	process.exit(2);
@@ -53,11 +57,13 @@ if (!a.cells || !a.out || !Object.hasOwn(TILINGS, a.tiling) || !['ours', 'yolov8
 const repos = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const manifestFile = readRecorded(a.cells);
 const manifest = JSON.parse(manifestFile.bytes.toString('utf8'));
-const targetCellPx = a['target-cell-px'] ? Number(a['target-cell-px']) : TARGET_CELL_PX;
+// --target-cell-px tries a value and so runs only on development sets; --frozen-target-cell-px
+// reads with a value already chosen on them (CHECKLIST P3c), on any set.
+const targetCellPx = Number(a['frozen-target-cell-px'] ?? a['target-cell-px'] ?? TARGET_CELL_PX);
 const { items: chosen, problem } = selectItems(manifest.items, {
 	sets: a.sets ? a.sets.split(',') : null,
 	role: a.role,
-	tuning: Boolean(a['target-cell-px']),
+	tuning: Boolean(a['target-cell-px']) && !a['frozen-target-cell-px'],
 	final: Boolean(a.final)
 });
 if (problem) {
@@ -78,7 +84,12 @@ if (system === 'ours') {
 	modelFiles = { detector: detectorFile.record, classifier: classifierFile.record };
 	const detector = await CellDetector.load(detectorFile.bytes);
 	const classifier = await CellClassifier.load(classifierFile.bytes);
-	read = async (image) => (await readPage(detector, classifier, image, { confThreshold: 0.15, targetCellPx })).cells;
+	// the same steps as readPage() for an upright, front-side photo, with a choice of tiling
+	read = async (image) => {
+		const boxes = await TILINGS[a.tiling](detector, image, targetCellPx);
+		const bits = await classifier.classify(image.rgb, image.width, image.height, boxes);
+		return boxes.map((b, i) => ({ ...b, bits: bits[i] }));
+	};
 } else {
 	modelPath = resolve(a.model ?? join(repos, 'retrain/systems/yolov8m-braille/yolov8_braille.onnx'));
 	const modelFile = readRecorded(modelPath);
@@ -101,6 +112,7 @@ const record = provenance({
 		limit: a.limit ? Number(a.limit) : null,
 		final: Boolean(a.final),
 		confThreshold: 0.15,
+		maxDet: detectOpts.maxDet ?? null,
 		targetCellPx: a.tiling === 'scaled' ? targetCellPx : null,
 		boxShapes: shapes,
 		saveCells: Boolean(a['save-cells'])

@@ -5,7 +5,10 @@
 //   node eval/run.mjs --cells /tmp/eval-cells.json --out /tmp/eval-results.json \
 //        [--sets dsbi-test,angelina-uploaded] [--limit 5] [--rotation 0|90|180|270]
 //        [--light top|bottom] [--detector PATH] [--classifier PATH] [--target-cell-px N] [--data ../dataset/data] [--iou 0.7]
-//        [--role dev|seen|test|held-out] [--final]
+//        [--role dev|seen|test|held-out] [--final] [--pred-shape wide|narrow --truth-shape wide|narrow]
+//
+// --pred-shape/--truth-shape redraw our boxes in the labels' convention for the character
+// IoU 0.5 score (make the manifest with export_eval_manifest.py --box-shape to match).
 //
 // --light is the end of the page the light is taken to come from. The default, top, is what
 // the web editor does unless the user says otherwise.
@@ -29,6 +32,7 @@ import { invertImage, readPage } from '../../brailleocr/js/src/orientation.js';
 import { TARGET_CELL_PX } from '../../brailleocr/js/src/tiling.js';
 import { layoutCellsIntoLines, layoutToUnicodeBraille } from '../../brailleocr/js/src/lineLayout.js';
 import { bootstrapMean, editDistance, matchCells, selectItems, standardBoxes, unturnCell } from './metrics.js';
+import { BOX_SHAPES, characterF1, characterMatches, reshape } from '../bench/score.js';
 import { packageVersion, provenance, readListed, readRecorded, shortPath } from './provenance.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -49,7 +53,7 @@ async function loadRgb(source) {
 
 const brailleOf = (cells) => layoutToUnicodeBraille(layoutCellsIntoLines(cells));
 
-async function scoreItem(item, image, models, rotationOpt, detectOpts = {}) {
+async function scoreItem(item, image, models, rotationOpt, detectOpts = {}, shapes = {}) {
 	const { light = 'top' } = detectOpts;
 	const { detector, classifier } = models;
 	const t0 = Date.now();
@@ -76,6 +80,8 @@ async function scoreItem(item, image, models, rotationOpt, detectOpts = {}) {
 		row.recall = truth.length ? matches.length / truth.length : null;
 		row.precision = predicted.length ? matches.length / predicted.length : null;
 		if (truth.every((c) => c.bits)) {
+			// Ovodov (2021) character true positives, pooled later by characterF1 (bench/score.js).
+			row.charTP = characterMatches(reshape(predicted, shapes.from, shapes.to), truth);
 			let correct = 0;
 			for (const [i, j] of matches) correct += predicted[i].bits === truth[j].bits;
 			row.cellAccuracyDetected = matches.length ? correct / matches.length : null;
@@ -128,6 +134,8 @@ function summarize(rows) {
 		if (acc.length) lines.push(`  per-CELL accuracy on detected cells (per page): ${fmt(bootstrapMean(acc.map((r) => r.cellAccuracyDetected)))}`);
 		const cer = rs.filter((r) => r.cellErrorRate != null);
 		if (cer.length) lines.push(`  cell error rate (Levenshtein over Braille, per page; lower is better): ${fmt(bootstrapMean(cer.map((r) => r.cellErrorRate)))}`);
+		const ch = characterF1(rs)[set];
+		if (ch) lines.push(`  character IoU 0.5 (Ovodov 2021; pooled over ${ch.images} images, ${ch.tp}/${ch.predicted} predicted, ${ch.tp}/${ch.truth} labeled): precision ${(100 * ch.precision).toFixed(1)}%  recall ${(100 * ch.recall).toFixed(1)}%  F1 ${(100 * ch.f1).toFixed(1)}%`);
 		const sides = {};
 		for (const r of rs) for (const [side, v] of Object.entries(r.classifyTruth ?? {})) {
 			sides[side] ??= { n: 0, ok: 0 };
@@ -163,6 +171,11 @@ const dataRoot = a.data ? resolve(a.data) : join(repos, manifest.data_root);
 const wanted = a.sets ? a.sets.split(',') : null;
 const rotationOpt = Number(a.rotation ?? 0); // the clockwise turn applied to every image
 const light = a.light ?? 'top';
+const shapes = { from: a['pred-shape'], to: a['truth-shape'] };
+if (Boolean(shapes.from) !== Boolean(shapes.to) || [shapes.from, shapes.to].some((x) => x && !Object.hasOwn(BOX_SHAPES, x))) {
+	console.error('--pred-shape and --truth-shape must be given together, each wide or narrow');
+	process.exit(2);
+}
 if (!['top', 'bottom'].includes(light)) {
 	console.error('--light must be top or bottom');
 	process.exit(2);
@@ -203,6 +216,7 @@ const record = provenance({
 		rotation: rotationOpt,
 		light,
 		targetCellPx,
+		boxShapes: shapes,
 		data: a.data ? shortPath(dataRoot) : null
 	},
 	versions: { sharp: sharp.versions.sharp ?? packageVersion('sharp', import.meta.url), libvips: sharp.versions.vips }
@@ -221,7 +235,7 @@ for (const [k, item] of items.entries()) {
 	const path = join(item.root ? join(repos, item.root) : dataRoot, item.image);
 	const image = await loadRgb(readListed(path, item));
 	if (image.width !== item.width || image.height !== item.height) throw new Error(`${item.image}: size ${image.width}x${image.height} does not match the manifest ${item.width}x${item.height}`);
-	rows.push(await scoreItem(item, image, models, rotationOpt, { targetCellPx, light, ...(a.iou ? { iouThreshold: Number(a.iou) } : {}) }));
+	rows.push(await scoreItem(item, image, models, rotationOpt, { targetCellPx, light, ...(a.iou ? { iouThreshold: Number(a.iou) } : {}) }, shapes));
 	if ((k + 1) % 10 === 0 || k + 1 === items.length) {
 		console.error(`${k + 1}/${items.length}`);
 		writeFileSync(a.out, results());

@@ -45,3 +45,15 @@ test('character F1 pools counts over images', () => {
 	assert.deepEqual([s.precision, s.recall], [0.8, 4 / 6]);
 	assert.ok(Math.abs(s.f1 - 8 / 11) < 1e-12);
 });
+
+test('eval/run.mjs --summarize prints pooled character precision, recall and F1', async () => {
+	const { execFileSync } = await import('node:child_process');
+	const { mkdtempSync, writeFileSync } = await import('node:fs');
+	const { tmpdir } = await import('node:os');
+	const { join } = await import('node:path');
+	const row = (charTP, predicted, truth) => ({ id: 'i', set: 's', predicted, truth, matched: charTP, recall: charTP / truth, precision: charTP / predicted, charTP, seconds: 1 });
+	const file = join(mkdtempSync(join(tmpdir(), 'p5-')), 'r.json');
+	writeFileSync(file, JSON.stringify({ rows: [row(1, 2, 1), row(3, 3, 5)] }));
+	const out = execFileSync('node', [new URL('./run.mjs', import.meta.url).pathname, '--summarize', file], { encoding: 'utf8' });
+	assert.match(out, /character IoU 0\.5.*precision 80\.0%\s+recall 66\.7%\s+F1 72\.7%/);
+});
