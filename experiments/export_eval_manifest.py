@@ -184,6 +184,11 @@ def braillebench_items():
                'grade': row['grade'], 'kind': 'text', 'detection': False}
 
 
+# labels.json gives no grade. The set is one Grade 1 children's book (our notes from the BrailleBench
+# paper, CHECKLIST: not checked by us), and experiments/score_text.py needs a grade to pick the table.
+BOOK_GRADE = 1
+
+
 def braillebook_items():
     """The 142 'book-dataset' photos in the BrailleBench repository, kept as a held-out set:
     they had not been run through the reader when this set was defined (2026-11-27), and
@@ -199,7 +204,7 @@ def braillebook_items():
                'root': str(EXTERNAL.relative_to(REPOS_ROOT) / 'book-dataset'),
                'image': row['image_path'], 'sha256': sha256(image), 'width': width,
                'height': height, 'cells': [], 'text': row['ground_truth'],
-               'grade': row.get('grade'), 'kind': 'text', 'detection': False}
+               'grade': row.get('grade', BOOK_GRADE), 'kind': 'text', 'detection': False}
 
 
 # What each set may be used for (AUDIT section I):

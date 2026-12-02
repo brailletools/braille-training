@@ -8,7 +8,7 @@ with every held-out image, using a 256-bit difference hash, in all four rotation
 closest pairs: check any with a small distance by eye. Unrelated images typically differ in
 about 128 bits. A different photograph or a crop of the same page is NOT found.
 
-Usage:  pixi run python experiments/near_duplicates.py [--show 5]
+Usage:  pixi run python experiments/near_duplicates.py [--show 5] [--braillebench]
 """
 
 import argparse
@@ -47,6 +47,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--show', type=int, default=5, help='how many of the closest pairs to print')
+    ap.add_argument('--braillebench', action='store_true',
+                    help='also compare the BrailleBench photos (seen: the reader was developed '
+                         'with them) with the held-out images')
     args = ap.parse_args()
 
     splits = json.loads(data_policy.SPLITS.read_text())['sets']
@@ -59,6 +62,9 @@ def main():
     train = [img for tag, *_, entries in sources for img, _, split in entries
              if split == 'train' or (tag == 'braille_natural' and split == 'test')]
     train += [img for img, split in angelina_data.collect_negatives() if split == 'train']
+
+    if args.braillebench:
+        train += [REPOS_ROOT / item['root'] / item['image'] for item in splits['braillebench']]
 
     held_hashes = [(name, hashes(path)[0]) for name, path in held]
     pairs = []
